@@ -16,7 +16,7 @@ public class BusinessException extends FoodGridException {
 
     public static BusinessException orderNotEditable(final String orderId, final String currentStatus) {
         return new BusinessException(ErrorCode.BIZ_ORDER_NOT_EDITABLE,
-            "Order cannot be modified", "Order " + orderId + " is in " + currentStatus + " state");
+            "Order cannot be modified: " + currentStatus, "Order " + orderId + " is in " + currentStatus + " state");
     }
 
     public static BusinessException invalidOrderTransition(final String fromStatus, final String toStatus, final String reason) {

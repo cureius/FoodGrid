@@ -6,6 +6,7 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import java.time.Instant;
 import java.util.Date;
@@ -16,6 +17,7 @@ public class AuditLogService {
   @Inject AuditLogRepository repo;
   @Inject TenantContext tenantContext;
   @Inject SecurityIdentity identity;
+  @Inject JsonWebToken jwt;
 
   @Transactional
   public void record(final String action, final String outletId, final String entityType, final String entityId, final String meta) {
@@ -38,6 +40,15 @@ public class AuditLogService {
   }
 
   private String attribute(final String name) {
+    if (jwt != null) {
+      try {
+        final Object c = jwt.getClaim(name);
+        if (c != null) {
+          final String s = c.toString();
+          if (!s.isBlank()) return s;
+        }
+      } catch (final Exception ignored) { }
+    }
     final Object v = identity.getAttributes().get(name);
     return v == null ? null : v.toString();
   }

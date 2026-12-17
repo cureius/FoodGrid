@@ -61,6 +61,10 @@ public class ResourceNotFoundException extends FoodGridException {
         return new ResourceNotFoundException(ErrorCode.RES_ADMIN_NOT_FOUND, "AdminUser", id);
     }
 
+    public static ResourceNotFoundException adminByEmail(final String email) {
+        return new ResourceNotFoundException(ErrorCode.RES_ADMIN_NOT_FOUND, "Admin user not found with email: " + email);
+    }
+
     public static ResourceNotFoundException payment(final String id) {
         return new ResourceNotFoundException(ErrorCode.RES_PAYMENT_NOT_FOUND, "Payment", id);
     }

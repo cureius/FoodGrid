@@ -7,6 +7,7 @@ import {
   listOutlets,
   updateOutlet,
   type OutletUpsertInput,
+  SERVICE_MODES,
 } from "@/lib/api/clientAdmin";
 import {
   Store,
@@ -29,7 +30,7 @@ import rStyles from "./Outlets.module.css";
 function getUserIdFromToken(tokenKey: string): string | null {
   const token =
     typeof window !== "undefined"
-      ? localStorage.getItem(tokenKey)
+      ? sessionStorage.getItem(tokenKey)
       : null;
   if (!token) return null;
   try {
@@ -88,7 +89,7 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
   const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
 
   useEffect(() => {
-    const t = localStorage.getItem(tokenKey);
+    const t = sessionStorage.getItem(tokenKey);
     if (!t) window.location.href = loginPath;
   }, [loginPath, tokenKey]);
 
@@ -108,6 +109,8 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
     timezone: "Asia/Kolkata",
     ownerId: getUserIdFromToken(tokenKey) ?? "",
     status: "ACTIVE",
+    serviceMode: "CAFE",
+    kotEnabled: false,
   };
 
   const [form, setForm] = useState<OutletUpsertInput>(emptyForm);
@@ -153,6 +156,8 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
         timezone: outlet.timezone,
         ownerId: outlet.ownerId || getUserIdFromToken(tokenKey) || "",
         status: outlet.status,
+        serviceMode: outlet.serviceMode ?? "CAFE",
+        kotEnabled: outlet.kotEnabled === true,
       });
     } else {
       const ownerId = getUserIdFromToken(tokenKey);
@@ -525,6 +530,9 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
                     }}>
                       <Clock size={12} />
                       {outlet.timezone ?? "No timezone"}
+                      <span style={{ marginLeft: 8, padding: "1px 8px", borderRadius: 999, background: "var(--primary-light)", color: "var(--primary)", fontWeight: 700 }}>
+                        {SERVICE_MODES.find((m) => m.value === (outlet.serviceMode ?? "CAFE"))?.label}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -583,7 +591,7 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
                   Edit
                 </button>
                 <Link
-                  href={`${loginPath.replace('/login', '')}/outlets/${outlet.id}/integrations`}
+                  href={`${isClientAdmin ? '/client-admin' : ''}/outlets/${outlet.id}/integrations`}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -751,6 +759,60 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
                   ))}
                 </select>
               </div>
+
+              <div style={{ marginBottom: 20 }}>
+                <label style={{
+                  display: "block",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: "var(--text-primary)",
+                  marginBottom: 8,
+                }}>
+                  Service mode
+                </label>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+                  {SERVICE_MODES.map((m) => {
+                    const active = (form.serviceMode ?? "CAFE") === m.value;
+                    return (
+                      <button
+                        key={m.value}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, serviceMode: m.value }))}
+                        style={{
+                          padding: "10px 8px",
+                          borderRadius: 10,
+                          border: `2px solid ${active ? "var(--primary)" : "var(--component-border)"}`,
+                          background: active ? "var(--primary-light)" : "var(--component-bg)",
+                          color: "var(--text-primary)",
+                          fontWeight: 700,
+                          fontSize: 13,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {m.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div style={{ marginTop: 6, fontSize: 12, color: "var(--text-secondary)" }}>
+                  {SERVICE_MODES.find((m) => m.value === (form.serviceMode ?? "CAFE"))?.hint}
+                </div>
+              </div>
+
+              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 20, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={form.kotEnabled === true}
+                  onChange={(e) => setForm((f) => ({ ...f, kotEnabled: e.target.checked }))}
+                  style={{ marginTop: 3, width: 16, height: 16 }}
+                />
+                <span>
+                  <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>Kitchen order tickets (KOT)</span>
+                  <span style={{ display: "block", fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
+                    Dine-in orders are sent to the kitchen and a KOT is printed when the order is placed.
+                  </span>
+                </span>
+              </label>
 
               <div style={{ marginBottom: 20 }}>
                 <label style={{

@@ -1,12 +1,14 @@
 "use client";
 import styled from "styled-components";
-import { LayoutDashboard, ShoppingCart, Tablet, Calendar, History, Box, Bell, ChevronDown, Store, LayoutGrid } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { LayoutDashboard, ShoppingCart, Tablet, Calendar, History, Box, Bell, ChevronDown, Store, LayoutGrid, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { COLORS } from "@/lib/constants";
 import Logo from "../Logo";
 import { useOutlet } from "@/contexts/OutletContext";
 import { ThemeSwitcher } from "../ThemeSwitcher";
+import { API_BASE } from "@/lib/api/common";
 
 const Nav = styled.nav`
   position: sticky;
@@ -26,6 +28,13 @@ const Nav = styled.nav`
 
   @media (max-width: 1024px) {
     height: 60px;
+  }
+
+  @media (max-width: 640px) {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 12px 6px;
+    row-gap: 6px;
   }
 `;
 
@@ -65,6 +74,12 @@ const MiddleSection = styled.div`
     justify-content: flex-start;
     padding: 0 8px;
   }
+
+  @media (max-width: 640px) {
+    order: 1;
+    flex-basis: 100%;
+    padding: 0;
+  }
 `;
 
 const Tabs = styled.div`
@@ -85,6 +100,11 @@ const Tabs = styled.div`
     scrollbar-width: none;
     &::-webkit-scrollbar { display: none; }
     -webkit-overflow-scrolling: touch;
+  }
+
+  @media (max-width: 640px) {
+    width: 100%;
+    justify-content: space-between;
   }
 `;
 
@@ -118,6 +138,10 @@ const TabItem = styled.div<{ active?: boolean }>`
      color: ${(p) => (p.active ? "var(--primary)" : "var(--text-muted)")};
      padding: 10px;
      border-radius: 50%;
+  }
+
+  @media (max-width: 640px) {
+    padding: 12px;
   }
 `;
 
@@ -205,16 +229,92 @@ const ProfilePill = styled.div`
   }
 `;
 
+const ProfileWrap = styled.div`
+  position: relative;
+`;
+
+const ProfileMenu = styled.div`
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 170px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  padding: 6px;
+  z-index: 1200;
+
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--danger, #c0392b);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  button:hover { background: var(--bg-secondary); }
+`;
+
+const SESSION_KEYS_BY_AREA: Record<"staff" | "client-admin", string[]> = {
+  staff: [
+    "fg_staff_access_token", "fg_staff_refresh_token", "fg_staff_user",
+    "fg_staff_outlet", "fg_staff_selected_outlet_id",
+  ],
+  "client-admin": [
+    "fg_client_admin_access_token", "fg_client_admin_refresh_token", "fg_client_admin_user",
+    "fg_client_admin_selected_outlet_id",
+  ],
+};
+
 export const Navbar = () => {
   const pathname = usePathname();
   const { selectedOutlet } = useOutlet();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [menuOpen]);
+
+  const handleLogout = async () => {
+    const isClientAdminArea = pathname.startsWith("/client-admin");
+    const area = isClientAdminArea ? "client-admin" : "staff";
+    const token = sessionStorage.getItem(isClientAdminArea ? "fg_client_admin_access_token" : "fg_staff_access_token");
+
+    // Best effort: end the server-side session; log out locally regardless.
+    if (!isClientAdminArea && token) {
+      try {
+        await fetch(`${API_BASE}/api/v1/pos/logout`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        /* ignore */
+      }
+    }
+
+    SESSION_KEYS_BY_AREA[area].forEach((k) => sessionStorage.removeItem(k));
+    window.location.href = isClientAdminArea ? "/client-admin/login" : "/staff-login";
+  };
 
   return (
     <Nav>
       <LeftSection>
         <Brand>
           <Logo size={34} />
-          <span>FoodGrid</span>
         </Brand>
       </LeftSection>
 
@@ -226,7 +326,7 @@ export const Navbar = () => {
             </TabItem>
           </Link>
           <Link href="/orders" passHref>
-            <TabItem active={pathname === "/orders"}>
+            <TabItem active={pathname === "/orders" || pathname.startsWith("/orders/")}>
               <ShoppingCart size={20} /> <span data-label>Order</span>
             </TabItem>
           </Link>
@@ -246,7 +346,7 @@ export const Navbar = () => {
             </TabItem>
           </Link>
           <Link href="/inventory" passHref>
-            <TabItem active={pathname === "/inventory"}>
+            <TabItem active={pathname === "/inventory" || pathname.startsWith("/inventory/")}>
               <Box size={20} /> <span data-label>Inventory</span>
             </TabItem>
           </Link>
@@ -264,7 +364,8 @@ export const Navbar = () => {
         <ActionBtn aria-label="Notifications">
           <Bell size={20} />
         </ActionBtn>
-        <ProfilePill>
+        <ProfileWrap ref={menuRef}>
+        <ProfilePill onClick={() => setMenuOpen((o) => !o)} aria-haspopup="menu" aria-expanded={menuOpen}>
           {(() => {
             if (typeof window === "undefined") return null;
 
@@ -273,8 +374,8 @@ export const Navbar = () => {
                                   pathname.startsWith('/internal-admin');
             
             const userStr = isClientAdmin 
-              ? localStorage.getItem("fg_client_admin_user") 
-              : localStorage.getItem("fg_staff_user");
+              ? sessionStorage.getItem("fg_client_admin_user") 
+              : sessionStorage.getItem("fg_staff_user");
               
             const user = userStr ? JSON.parse(userStr) : null;
             const displayName = user?.displayName || user?.email?.split('@')[0] || "User";
@@ -304,6 +405,14 @@ export const Navbar = () => {
             );
           })()}
         </ProfilePill>
+        {menuOpen && (
+          <ProfileMenu role="menu">
+            <button role="menuitem" onClick={handleLogout}>
+              <LogOut size={16} /> Log out
+            </button>
+          </ProfileMenu>
+        )}
+        </ProfileWrap>
       </RightSection>
     </Nav>
   );

@@ -20,7 +20,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
   background: var(--component-bg);
   font-weight: 900;
@@ -34,7 +34,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
   background: var(--component-bg);
 }
@@ -62,10 +62,10 @@
 }
 
 .left {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -81,7 +81,7 @@
 
 .filterBtn {
   padding: 8px 12px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
@@ -91,13 +91,13 @@
 .filterBtnActive {
   background: rgba(75, 112, 245, 0.12);
   border-color: rgba(75, 112, 245, 0.22);
-  color: var(--primary-blue);
+  color: var(--primary);
 }
 
 .list {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   overflow-y: auto;
   overflow-x: hidden;
   flex: 1;
@@ -193,10 +193,10 @@
 }
 
 .right {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
   min-height: 0;
   display: flex;
   align-items: stretch;
@@ -207,7 +207,7 @@
 
 .billCard {
   width: 100%;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background: var(--component-bg);
   border: 1px solid var(--border-light);
   overflow: hidden;
@@ -344,7 +344,7 @@
 .printBtn {
   margin: 12px 14px 14px;
   height: 48px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-md);
   background: rgba(75, 112, 245, 1);
   color: white;
   font-weight: 900;
@@ -352,7 +352,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: var(--shadow-button);
+  box-shadow: var(--shadow-sm);
 }
 
 .emptyState {

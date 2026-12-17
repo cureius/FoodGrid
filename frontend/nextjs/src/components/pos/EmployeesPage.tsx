@@ -88,7 +88,7 @@ export default function EmployeesPage({ loginPath = "/client-admin/login" }: { l
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const token = localStorage.getItem(tokenKey);
+    const token = sessionStorage.getItem(tokenKey);
     if (!token) {
       router.push(loginPath);
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { dialog } from "@/lib/dialog";
 import { useMutation } from '@tanstack/react-query';
 import { useRouter, useParams } from 'next/navigation';
 import { useCartStore } from '@/stores/cart';
@@ -9,17 +10,21 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { getPaymentStatus } from '@/lib/api/customer';
+import { useAuthStore } from '@/stores/auth';
+import LoginSheet from '@/components/user/auth/LoginSheet';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const params = useParams();
   const outletId = params?.outletId as string;
   const { items, orderType, clearCart } = useCartStore();
+  const { isAuthenticated, user } = useAuthStore();
   const [selectedMethod, setSelectedMethod] = useState<'UPI'|'CARD'|'NB'|'CASH'>('UPI');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [paymentLink, setPaymentLink] = useState<string | null>(null);
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const { total } = calculateCartTotal(items);
@@ -78,19 +83,29 @@ export default function CheckoutPage() {
     },
     onError: (err: any) => {
       setIsProcessing(false);
-      alert(err.response?.data?.message || 'Order failed! Please try again.');
+      dialog.alert(err.response?.data?.message || 'Order failed! Please try again.');
     }
   });
 
-  const handlePay = () => {
+  const placeOrder = () => {
     if (!outletId) return;
     setIsProcessing(true);
     orderMutation.mutate({
         outletId: outletId,
         orderType,
         items: items.map(i => ({ itemId: i.menuItem.id, qty: i.quantity })),
-        customerName: 'Authenticated User',
+        customerName: user?.displayName || 'Authenticated User',
     });
+  };
+
+  const handlePay = () => {
+    // Browsing and building a cart never required login; this is the one
+    // point we actually need to know who's ordering, so ask here.
+    if (!isAuthenticated) {
+      setShowLogin(true);
+      return;
+    }
+    placeOrder();
   };
 
   if (isSuccess) {
@@ -225,6 +240,15 @@ export default function CheckoutPage() {
             )}
          </button>
       </div>
+
+      <LoginSheet
+        isOpen={showLogin}
+        onClose={() => setShowLogin(false)}
+        onSuccess={() => {
+          setShowLogin(false);
+          placeOrder();
+        }}
+      />
 
       <style jsx>{`
         .checkout-page { background: var(--bg-app); min-height: 100vh; padding-bottom: 120px; }

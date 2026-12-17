@@ -1010,3 +1010,89 @@
   color: var(--primary);
   box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
+
+/* --- Mobile-friendly header (the real, currently-rendered header uses inline
+   styles with no responsive rules at all, which is why it stacked into a
+   tall pile of full-width rows on phones). These classes only change layout
+   at narrow widths; desktop is untouched. --- */
+
+.pageWrap {
+  padding: 24px 32px;
+}
+
+@media (max-width: 640px) {
+  .headerTopRow {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .pageSubtitle {
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .pageWrap {
+    padding: 16px;
+  }
+}
+
+.headerActionsRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .headerActionsRow {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .headerActionsRow a {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .iconToggleBtn {
+    padding: 10px !important;
+    width: 44px;
+    flex-shrink: 0;
+    justify-content: center !important;
+  }
+
+  .btnLabelText {
+    display: none;
+  }
+}
+
+.scrollRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 640px) {
+  .scrollRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 2px 16px 6px;
+  }
+
+  .scrollRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollRow > button {
+    flex-shrink: 0;
+  }
+}

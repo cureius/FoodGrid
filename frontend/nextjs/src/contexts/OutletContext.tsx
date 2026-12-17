@@ -8,11 +8,15 @@ interface Outlet {
   name: string;
   timezone?: string;
   status?: string;
+  serviceMode?: 'QSR' | 'CAFE' | 'FINE_DINE';
+  kotEnabled?: boolean;
 }
 
 interface OutletContextType {
   selectedOutletId: string | null;
   selectedOutlet: Outlet | null;
+  serviceMode: 'QSR' | 'CAFE' | 'FINE_DINE';
+  kotEnabled: boolean;
   outlets: Outlet[];
   setSelectedOutletId: (outletId: string | null) => void;
   loading: boolean;
@@ -35,9 +39,9 @@ export function OutletProvider({ children }: { readonly children: ReactNode }) {
 
   const STORAGE_KEY = isClientAdmin ? 'fg_client_admin_selected_outlet_id' : 'fg_staff_selected_outlet_id';
 
-  // Load selected outlet from localStorage on mount
+  // Load selected outlet from sessionStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
       setSelectedOutletIdState(stored);
     }
@@ -47,13 +51,20 @@ export function OutletProvider({ children }: { readonly children: ReactNode }) {
     try {
       setLoading(true);
       const data = await listOutlets();
-      setOutlets(data || []);
+      if (data?.length || isClientAdmin) {
+        setOutlets(data || []);
+      } else {
+        // Staff can get an empty list from the admin endpoint; fall back to
+        // the outlet returned at login.
+        const staffOutletJson = sessionStorage.getItem('fg_staff_outlet');
+        setOutlets(staffOutletJson ? [JSON.parse(staffOutletJson)] : []);
+      }
     } catch (error: any) {
       console.error('Failed to fetch outlets:', error);
       
       // If we are in staff section, we might only have access to one outlet
       if (!isClientAdmin) {
-        const staffOutletJson = localStorage.getItem('fg_staff_outlet');
+        const staffOutletJson = sessionStorage.getItem('fg_staff_outlet');
         if (staffOutletJson) {
           try {
             const staffOutlet = JSON.parse(staffOutletJson);
@@ -84,10 +95,10 @@ export function OutletProvider({ children }: { readonly children: ReactNode }) {
       const envOutletId = process.env.NEXT_PUBLIC_OUTLET_ID;
       if (envOutletId && outlets.some((o) => o.id === envOutletId)) {
         setSelectedOutletIdState(envOutletId);
-        localStorage.setItem(STORAGE_KEY, envOutletId);
+        sessionStorage.setItem(STORAGE_KEY, envOutletId);
       } else {
         setSelectedOutletIdState(outlets[0].id);
-        localStorage.setItem(STORAGE_KEY, outlets[0].id);
+        sessionStorage.setItem(STORAGE_KEY, outlets[0].id);
       }
     }
   }, [outlets, selectedOutletId, loading, STORAGE_KEY]);
@@ -95,9 +106,9 @@ export function OutletProvider({ children }: { readonly children: ReactNode }) {
   const setSelectedOutletId = useCallback((outletId: string | null) => {
     setSelectedOutletIdState(outletId);
     if (outletId) {
-      localStorage.setItem(STORAGE_KEY, outletId);
+      sessionStorage.setItem(STORAGE_KEY, outletId);
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
     }
   }, [STORAGE_KEY]);
 
@@ -105,14 +116,19 @@ export function OutletProvider({ children }: { readonly children: ReactNode }) {
     return outlets.find((o) => o.id === selectedOutletId) || null;
   }, [outlets, selectedOutletId]);
 
+  const serviceMode = selectedOutlet?.serviceMode ?? 'CAFE';
+  const kotEnabled = selectedOutlet?.kotEnabled === true;
+
   const contextValue = useMemo(() => ({
     selectedOutletId,
     selectedOutlet,
+    serviceMode,
+    kotEnabled,
     outlets,
     setSelectedOutletId,
     loading,
     refreshOutlets,
-  }), [selectedOutletId, selectedOutlet, outlets, setSelectedOutletId, loading, refreshOutlets]);
+  }), [selectedOutletId, selectedOutlet, serviceMode, kotEnabled, outlets, setSelectedOutletId, loading, refreshOutlets]);
 
   return (
     <OutletContext.Provider value={contextValue}>

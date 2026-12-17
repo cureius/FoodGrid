@@ -44,8 +44,8 @@ export function StaffProvider({ children }: { readonly children: ReactNode }) {
         console.error("Failed to load staff info:", err);
         // // If failed, clear tokens and redirect to login
         // if (typeof globalThis.window !== "undefined") {
-        //   localStorage.removeItem("fg_staff_access_token");
-        //   localStorage.removeItem("fg_staff_refresh_token");
+        //   sessionStorage.removeItem("fg_staff_access_token");
+        //   sessionStorage.removeItem("fg_staff_refresh_token");
         //   globalThis.window.location.href = "/staff-login";
         // }
         //TODO
@@ -55,7 +55,7 @@ export function StaffProvider({ children }: { readonly children: ReactNode }) {
     }
 
     // Only load if we have a token
-    const token = typeof globalThis.window !== "undefined" ? localStorage.getItem("fg_staff_access_token") : null;
+    const token = typeof globalThis.window !== "undefined" ? sessionStorage.getItem("fg_staff_access_token") : null;
     if (token) {
       loadStaffInfo();
     } else {

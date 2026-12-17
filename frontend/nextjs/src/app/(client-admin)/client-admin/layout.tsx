@@ -23,7 +23,7 @@ export default function ClientAdminRootLayout({
       return;
     }
 
-    const token = localStorage.getItem('fg_client_admin_access_token');
+    const token = sessionStorage.getItem('fg_client_admin_access_token');
     if (!token) {
       // No token, redirect to login
       window.location.href = '/client-admin/login';
@@ -33,10 +33,10 @@ export default function ClientAdminRootLayout({
     // Check if user has CLIENT_ADMIN role
     if (!isClientAdminToken(token)) {
       // Clear invalid tokens
-      localStorage.removeItem('fg_client_admin_access_token');
-      localStorage.removeItem('fg_client_admin_refresh_token');
+      sessionStorage.removeItem('fg_client_admin_access_token');
+      sessionStorage.removeItem('fg_client_admin_refresh_token');
       // Redirect to tenant-admin if they have that token, otherwise to client login
-      const tenantToken = localStorage.getItem('fg_tenant_admin_access_token');
+      const tenantToken = sessionStorage.getItem('fg_tenant_admin_access_token');
       if (tenantToken) {
         window.location.href = '/tenant-admin';
       } else {

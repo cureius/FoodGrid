@@ -3,5 +3,5 @@
 import PaymentsPage from '@/components/pos/PaymentsPage';
 
 export default function Page() {
-  return <PaymentsPage loginPath="/login" />;
+  return <PaymentsPage loginPath="/staff-login" />;
 }

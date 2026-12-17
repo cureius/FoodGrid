@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth';
 import { 
@@ -8,24 +8,15 @@ import {
   Award, Star, TrendingUp, Clock, HelpCircle, MessageCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import LoginSheet from '@/components/user/auth/LoginSheet';
 
 export default function AccountPage() {
   const router = useRouter();
   const params = useParams();
   const outletId = params?.outletId as string;
   const { user, logout, isAuthenticated } = useAuthStore();
-  const [isMounting, setIsMounting] = useState(true);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
-  useEffect(() => {
-     setIsMounting(false);
-  }, []);
-
-  useEffect(() => {
-    if (!isMounting && !isAuthenticated) {
-      router.replace(outletId ? `/user/${outletId}` : '/user/outlets');
-    }
-  }, [isAuthenticated, router, isMounting, outletId]);
+  const [showLogin, setShowLogin] = useState(false);
 
   const handleLogout = () => {
     setShowLogoutConfirm(true);
@@ -84,6 +75,44 @@ export default function AccountPage() {
   const totalOrders = 12;
   const totalSpent = 4250;
   const loyaltyPoints = 240;
+
+  // The account page is all about a signed-in customer's identity, so a
+  // logged-out visitor is asked to sign in inline instead of being silently
+  // bounced back to the menu with no explanation.
+  if (!isAuthenticated) {
+    return (
+      <div className="account-page">
+        <header className="account-header">
+          <button onClick={() => router.push(outletId ? `/user/${outletId}` : '/user/outlets')} className="back-btn">
+            <ChevronLeft size={24} />
+          </button>
+          <h1 className="header-title">My Account</h1>
+        </header>
+        <div className="signed-out-state">
+          <div className="signed-out-icon">
+            <User size={36} />
+          </div>
+          <h2 className="signed-out-title">Sign in to your account</h2>
+          <p className="signed-out-text">Log in with your mobile number to view your profile, orders and rewards.</p>
+          <button onClick={() => setShowLogin(true)} className="signed-out-btn">
+            Sign In
+          </button>
+        </div>
+        <LoginSheet isOpen={showLogin} onClose={() => setShowLogin(false)} />
+        <style jsx>{`
+          .account-page { background: var(--bg-app); min-height: 100vh; padding-bottom: 96px; }
+          .account-header { position: sticky; top: 0; z-index: 40; background: var(--bg-surface); border-bottom: 1px solid var(--border-light); height: 64px; display: flex; align-items: center; padding: 0 16px; gap: 16px; }
+          .back-btn { padding: 8px; margin-left: -8px; color: var(--text-main); border-radius: 12px; }
+          .header-title { font-size: 18px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+          .signed-out-state { padding: 80px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+          .signed-out-icon { width: 80px; height: 80px; background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-light); margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+          .signed-out-title { font-size: 22px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; }
+          .signed-out-text { font-size: 14px; color: var(--text-muted); font-weight: 500; line-height: 1.6; margin-bottom: 32px; max-width: 260px; }
+          .signed-out-btn { height: 56px; padding: 0 40px; background: var(--primary); color: white; border-radius: 16px; font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 12px 24px rgba(75, 112, 245, 0.2); }
+        `}</style>
+      </div>
+    );
+  }
 
   return (
     <div className="account-page">

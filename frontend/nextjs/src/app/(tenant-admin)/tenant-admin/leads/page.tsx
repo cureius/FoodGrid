@@ -1,5 +1,6 @@
 "use client";
 
+import { dialog } from "@/lib/dialog";
 import { useEffect, useState } from "react";
 import { 
   Search, MapPin, Globe, Phone, Mail, 
@@ -76,7 +77,7 @@ export default function LeadsPage() {
         await fetchLeadDetails(selectedLead.id);
         loadLeads(); // Refresh list
     } catch (e) {
-        alert("Failed to update stage");
+        dialog.alert("Failed to update stage");
     }
   }
 
@@ -94,7 +95,7 @@ export default function LeadsPage() {
         setActivityOutcome("");
         await fetchLeadDetails(selectedLead.id);
     } catch (e) {
-        alert("Failed to record activity");
+        dialog.alert("Failed to record activity");
     } finally {
         setActivityLoading(true);
         setActivityLoading(false);
@@ -109,7 +110,7 @@ export default function LeadsPage() {
         setPitchLink(link);
         await fetchLeadDetails(selectedLead.id); // Activity is recorded on backend
     } catch (e) {
-        alert("Failed to generate pitch link");
+        dialog.alert("Failed to generate pitch link");
     } finally {
         setPitchLoading(false);
     }
@@ -117,21 +118,21 @@ export default function LeadsPage() {
 
   async function handleDiscovery() {
     if (!discoveryCity || !discoveryArea) {
-        alert("Please provide both City and Area");
+        dialog.alert("Please provide both City and Area");
         return;
     }
     setDiscoveryLoading(true);
     try {
       const performed = await triggerLeadDiscovery(discoveryCity, discoveryArea, discoveryCategory);
       if (performed) {
-        alert("Discovery job triggered. Results will appear in few minutes.");
+        dialog.alert("Discovery job triggered. Results will appear in few minutes.");
       } else {
-        alert("Data for this City/Area already exists. Board has been refreshed with existing data.");
+        dialog.alert("Data for this City/Area already exists. Board has been refreshed with existing data.");
       }
       loadLeads();
     } catch (e) {
       console.error("Discovery failed", e);
-      alert("Discovery failed. Please check logs.");
+      dialog.alert("Discovery failed. Please check logs.");
     } finally {
       setDiscoveryLoading(false);
     }
@@ -207,10 +208,10 @@ export default function LeadsPage() {
             onClick={async () => {
               try {
                 await triggerLeadNormalization();
-                alert("Data normalization complete. Fresh leads are now visible.");
+                dialog.alert("Data normalization complete. Fresh leads are now visible.");
                 loadLeads();
               } catch (e) {
-                alert("Normalization failed");
+                dialog.alert("Normalization failed");
               }
             }}
           >
@@ -222,9 +223,9 @@ export default function LeadsPage() {
             onClick={async () => {
               try {
                 await triggerLeadEnrichment();
-                alert("Deep enrichment started. Business contacts will be extracted.");
+                dialog.alert("Deep enrichment started. Business contacts will be extracted.");
               } catch (e) {
-                alert("Enrichment failed to start");
+                dialog.alert("Enrichment failed to start");
               }
             }}
           >

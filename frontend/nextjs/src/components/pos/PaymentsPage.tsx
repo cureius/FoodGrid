@@ -223,19 +223,19 @@ const StatusBadge = styled.span<{ $status: string }>`
     switch (props.$status) {
       case 'CAPTURED':
       case 'COMPLETED':
-        return `background: #dcfce7; color: #166534;`;
+        return `background: var(--success-light); color: var(--success);`;
       case 'PENDING':
       case 'INITIATED':
       case 'AUTHORIZED':
-        return `background: #fef3c7; color: #92400e;`;
+        return `background: var(--warning-light); color: var(--warning);`;
       case 'FAILED':
       case 'VOIDED':
-        return `background: #fee2e2; color: #991b1b;`;
+        return `background: var(--danger-light); color: var(--danger);`;
       case 'REFUNDED':
       case 'PARTIALLY_REFUNDED':
-        return `background: #e0e7ff; color: #3730a3;`;
+        return `background: var(--primary-light); color: var(--primary);`;
       default:
-        return `background: #f3f4f6; color: #374151;`;
+        return `background: var(--bg-tertiary); color: var(--text-secondary);`;
     }
   }}
 `;
@@ -372,7 +372,7 @@ export default function PaymentsPage({ loginPath = "/client-admin/login" }: { lo
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const t = localStorage.getItem(tokenKey);
+    const t = sessionStorage.getItem(tokenKey);
     if (!t) window.location.href = loginPath;
   }, [loginPath]);
 

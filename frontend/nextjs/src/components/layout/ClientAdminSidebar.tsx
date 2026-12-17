@@ -40,8 +40,8 @@ const ClientAdminSidebar: React.FC<SidebarProps> = ({ isDrawerOpen = false, onCl
   const router = useRouter();
 
   const handleLogout = () => {
-    localStorage.removeItem('fg_client_admin_access_token');
-    localStorage.removeItem('fg_client_admin_refresh_token');
+    sessionStorage.removeItem('fg_client_admin_access_token');
+    sessionStorage.removeItem('fg_client_admin_refresh_token');
     router.push('/client-admin/login');
   };
 

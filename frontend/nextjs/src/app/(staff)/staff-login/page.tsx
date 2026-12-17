@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import { getLoginContext, loginWithEmail } from "@/lib/api/auth";
 import { Mail, Lock, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 
-// Helper to get deviceId from localStorage or use default
+// Device identity is intentionally kept in localStorage, not sessionStorage:
+// it identifies this physical browser/terminal to the POS backend (device
+// registration, outlet binding), not a login session. Scoping it per-tab
+// would register a "new device" every time a tab opens.
 function getDeviceId(): string {
   if (typeof window === "undefined") return "";
   const stored = localStorage.getItem("fg_staff_device_id");
@@ -28,7 +31,7 @@ export default function StaffLoginPage() {
 
   useEffect(() => {
     // Check if already logged in
-    const token = typeof window !== "undefined" ? localStorage.getItem("fg_staff_access_token") : null;
+    const token = typeof window !== "undefined" ? sessionStorage.getItem("fg_staff_access_token") : null;
     if (token) {
       router.push("/dashboard");
       return;
@@ -92,17 +95,17 @@ export default function StaffLoginPage() {
 
       if (loginResponse?.accessToken) {
         // Success! Store tokens and data
-        localStorage.setItem("fg_staff_access_token", loginResponse.accessToken);
+        sessionStorage.setItem("fg_staff_access_token", loginResponse.accessToken);
         if (loginResponse.refreshToken) {
-          localStorage.setItem("fg_staff_refresh_token", loginResponse.refreshToken);
+          sessionStorage.setItem("fg_staff_refresh_token", loginResponse.refreshToken);
         }
         
         // Store employee and outlet info
         if (loginResponse.employee) {
-          localStorage.setItem("fg_staff_user", JSON.stringify(loginResponse.employee));
+          sessionStorage.setItem("fg_staff_user", JSON.stringify(loginResponse.employee));
         }
         if (loginResponse.outlet) {
-          localStorage.setItem("fg_staff_outlet", JSON.stringify(loginResponse.outlet));
+          sessionStorage.setItem("fg_staff_outlet", JSON.stringify(loginResponse.outlet));
         }
 
         setSuccess("Login successful! Redirecting...");
@@ -160,7 +163,7 @@ export default function StaffLoginPage() {
         style={{
           width: "100%",
           maxWidth: "440px",
-          background: "white",
+          background: "var(--bg-surface)",
           borderRadius: 24,
           boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
           padding: "40px",
@@ -285,7 +288,7 @@ export default function StaffLoginPage() {
                   }}
                   onFocus={(e) => {
                     e.currentTarget.style.borderColor = "var(--primary)";
-                    e.currentTarget.style.background = "white";
+                    e.currentTarget.style.background = "var(--bg-surface)";
                     e.currentTarget.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
                   }}
                   onBlur={(e) => {
@@ -403,7 +406,7 @@ export default function StaffLoginPage() {
                   }}
                   onFocus={(e) => {
                     e.currentTarget.style.borderColor = "var(--primary)";
-                    e.currentTarget.style.background = "white";
+                    e.currentTarget.style.background = "var(--bg-surface)";
                     e.currentTarget.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
                   }}
                   onBlur={(e) => {
@@ -423,6 +426,11 @@ export default function StaffLoginPage() {
               >
                 Logging in as: <strong>{email}</strong>
               </div>
+              <div style={{ textAlign: "center", marginTop: 10 }}>
+                <a href={`/forgot-pin?email=${encodeURIComponent(email)}`} style={{ fontSize: 12, color: "var(--primary)" }}>
+                  Forgot PIN?
+                </a>
+              </div>
             </div>
 
             <div style={{ display: "flex", gap: 12 }}>
@@ -435,7 +443,7 @@ export default function StaffLoginPage() {
                   height: 52,
                   borderRadius: 12,
                   border: "1px solid var(--component-border)",
-                  background: "white",
+                  background: "var(--bg-surface)",
                   color: "var(--text-secondary)",
                   fontWeight: 600,
                   fontSize: 14,
@@ -449,7 +457,7 @@ export default function StaffLoginPage() {
                   }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "white";
+                  e.currentTarget.style.background = "var(--bg-surface)";
                   e.currentTarget.style.borderColor = "var(--component-border)";
                 }}
               >

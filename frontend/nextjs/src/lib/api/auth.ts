@@ -57,6 +57,32 @@ export function verifyPinOtp(input: { challengeId: string; otp: string; deviceId
 }
 
 /**
+ * Actual "forgot PIN" flow: emails a one-time code, then lets the employee
+ * set a brand new PIN (unlike pin-otp/*, which logs them in but leaves the
+ * old PIN unchanged).
+ */
+export function forgotPin(input: { email: string }) {
+  return http<{ status: string; challengeId: string; maskedEmail: string }>(
+    `/api/v1/auth/pin/forgot`,
+    { method: "POST", body: JSON.stringify(input) }
+  );
+}
+
+export function resendForgotPin(input: { challengeId: string }) {
+  return http<{ status: string; challengeId: string; maskedEmail: string }>(
+    `/api/v1/auth/pin/forgot/resend`,
+    { method: "POST", body: JSON.stringify(input) }
+  );
+}
+
+export function resetPin(input: { challengeId: string; otp: string; newPin: string }) {
+  return http<{ status: string }>(`/api/v1/auth/pin/reset`, {
+    method: "POST",
+    body: JSON.stringify(input)
+  });
+}
+
+/**
  * Login with email and PIN
  * This function:
  * 1. Gets login context to validate device and get outlet (device may be auto-registered)

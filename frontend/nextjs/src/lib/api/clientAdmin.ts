@@ -1,3 +1,4 @@
+import { handleUnauthorized } from "./common";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 /**
@@ -33,6 +34,15 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
+
+
+    if (res.status === 401) {
+
+
+      handleUnauthorized();
+
+
+    }
     let msg = `Request failed (${res.status})`;
     try {
       const body = await res.json();
@@ -65,8 +75,8 @@ function getAuthHeader(): Record<string, string> {
                         window.location.pathname.startsWith('/internal-admin');
   
   const token = isClientAdmin 
-    ? localStorage.getItem("fg_client_admin_access_token")
-    : localStorage.getItem("fg_staff_access_token");
+    ? sessionStorage.getItem("fg_client_admin_access_token")
+    : sessionStorage.getItem("fg_staff_access_token");
     
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -82,11 +92,22 @@ export function adminLogin(input: { email: string; password: string }) {
   });
 }
 
+export type ServiceMode = 'QSR' | 'CAFE' | 'FINE_DINE';
+
+export const SERVICE_MODES: { value: ServiceMode; label: string; hint: string }[] = [
+  { value: 'QSR', label: 'QSR', hint: 'Counter-first: order, pay, token. Tables optional.' },
+  { value: 'CAFE', label: 'Cafe', hint: 'Hybrid: counter orders plus table service.' },
+  { value: 'FINE_DINE', label: 'Fine dine', hint: 'Table-first: captain, multiple rounds, bill at the end.' },
+];
+
 export type OutletUpsertInput = {
   name: string;
   timezone: string;
   ownerId: string;
   status?: string;
+  serviceMode?: ServiceMode;
+  /** Kitchen order tickets: dine-in orders are sent to the kitchen and a KOT is printed */
+  kotEnabled?: boolean;
 };
 
 export function listOutlets() {
@@ -232,6 +253,77 @@ export function deleteTable(outletId: string, tableId: string) {
       }
     }
   );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Floors & floor plan
+// ─────────────────────────────────────────────────────────────
+
+export type FloorResponse = {
+  id: string;
+  outletId: string;
+  name: string;
+  sortOrder: number;
+  width: number;
+  height: number;
+  /** JSON string: {"walls":[{id,x1,y1,x2,y2}]} */
+  layoutJson: string | null;
+};
+
+export type TableShape = "RECT" | "SQUARE" | "ROUND";
+
+export type TablePlacementInput = {
+  tableId: string;
+  floorId: string | null;
+  x: number | null;
+  y: number | null;
+  width?: number;
+  height?: number;
+  rotation?: number;
+  shape?: TableShape;
+  capacity?: number;
+};
+
+const floorsBase = (outletId: string) => `/api/v1/admin/outlets/${encodeURIComponent(outletId)}/floors`;
+
+export function listFloors(outletId: string) {
+  return http<FloorResponse[]>(floorsBase(outletId), { method: "GET", headers: { ...clientAdminAuthHeader() } });
+}
+
+export function createFloor(outletId: string, input: { name: string; width?: number; height?: number }) {
+  return http<FloorResponse>(floorsBase(outletId), {
+    method: "POST",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify(input)
+  });
+}
+
+export function updateFloor(outletId: string, floorId: string, input: { name: string; width?: number; height?: number }) {
+  return http<FloorResponse>(`${floorsBase(outletId)}/${encodeURIComponent(floorId)}`, {
+    method: "PUT",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify(input)
+  });
+}
+
+export function deleteFloor(outletId: string, floorId: string) {
+  return http<void>(`${floorsBase(outletId)}/${encodeURIComponent(floorId)}`, {
+    method: "DELETE",
+    headers: { ...clientAdminAuthHeader() }
+  });
+}
+
+/** Saves the drawn walls and the table placements of one floor atomically; returns every table of the outlet. */
+export function saveFloorLayout(
+  outletId: string,
+  floorId: string,
+  input: { layoutJson: string; width?: number; height?: number; tables: TablePlacementInput[] }
+) {
+  return http<any[]>(`${floorsBase(outletId)}/${encodeURIComponent(floorId)}/layout`, {
+    method: "PUT",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify(input)
+  });
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -519,7 +611,7 @@ export type ImageUploadResponse = {
 
 async function httpMultipart<T>(path: string, formData: FormData): Promise<T> {
   const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
-  const token = typeof window !== "undefined" ? localStorage.getItem("fg_client_admin_access_token") : null;
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("fg_client_admin_access_token") : null;
   
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
@@ -1106,6 +1198,100 @@ export function updateOrderItemStatus(orderId: string, itemId: string, status: s
   return http<OrderResponse>(`/api/v1/pos/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/status/${encodeURIComponent(status)}`, {
     method: "PATCH",
     headers: { ...clientAdminAuthHeader() }
+  });
+}
+
+export type OrderTypePricingEntry = {
+  menuItemId: string;
+  orderType: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY';
+  price: number | null;
+  available: boolean;
+};
+
+export type OrderTypePricingResponse = {
+  enabled: boolean;
+  entries: OrderTypePricingEntry[];
+};
+
+export function getOrderTypePricing(outletId: string) {
+  return http<OrderTypePricingResponse>(
+    `/api/v1/admin/outlets/${encodeURIComponent(outletId)}/menu/order-type-pricing`,
+    { method: "GET", headers: { ...clientAdminAuthHeader() } }
+  );
+}
+
+export function saveItemOrderTypePricing(
+  outletId: string,
+  itemId: string,
+  entries: { orderType: string; price: number | null; available: boolean }[]
+) {
+  return http<OrderTypePricingResponse>(
+    `/api/v1/admin/outlets/${encodeURIComponent(outletId)}/menu/order-type-pricing/items/${encodeURIComponent(itemId)}`,
+    { method: "PUT", headers: { ...clientAdminAuthHeader() }, body: JSON.stringify({ entries }) }
+  );
+}
+
+export type MenuImportRow = {
+  category: string;
+  name: string;
+  price: number | null;
+  veg: boolean | null;
+  description?: string;
+  active?: boolean | null;
+};
+
+export type MenuImportResult = {
+  dryRun: boolean;
+  categoriesCreated: number;
+  itemsCreated: number;
+  itemsUpdated: number;
+  itemsUnchanged: number;
+  errors: { row: number; name: string; message: string }[];
+};
+
+export function importMenu(outletId: string, rows: MenuImportRow[], dryRun: boolean) {
+  return http<MenuImportResult>(
+    `/api/v1/admin/outlets/${encodeURIComponent(outletId)}/menu/import?dryRun=${dryRun}`,
+    { method: "POST", headers: { ...clientAdminAuthHeader() }, body: JSON.stringify({ rows }) }
+  );
+}
+
+export function applyOrderDiscount(orderId: string, type: 'FLAT' | 'PERCENT', value: number, reason: string) {
+  return http<OrderResponse>(`/api/v1/pos/orders/${encodeURIComponent(orderId)}/discount`, {
+    method: "POST",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify({ type, value, reason })
+  });
+}
+
+export function voidOrder(orderId: string, reason: string) {
+  return http<OrderResponse>(`/api/v1/pos/orders/${encodeURIComponent(orderId)}/void`, {
+    method: "POST",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify({ reason })
+  });
+}
+
+export function listActiveOrders(outletId: string) {
+  return http<OrderResponse[]>(`/api/v1/pos/orders?active=true&outletId=${encodeURIComponent(outletId)}`, {
+    method: "GET",
+    headers: { ...clientAdminAuthHeader() }
+  });
+}
+
+export function transferOrderTable(orderId: string, tableId: string) {
+  return http<OrderResponse>(`/api/v1/pos/orders/${encodeURIComponent(orderId)}/transfer-table`, {
+    method: "POST",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify({ tableId })
+  });
+}
+
+export function mergeOrders(targetOrderId: string, sourceOrderId: string) {
+  return http<OrderResponse>(`/api/v1/pos/orders/${encodeURIComponent(targetOrderId)}/merge`, {
+    method: "POST",
+    headers: { ...clientAdminAuthHeader() },
+    body: JSON.stringify({ sourceOrderId })
   });
 }
 

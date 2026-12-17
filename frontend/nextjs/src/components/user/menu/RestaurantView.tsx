@@ -186,7 +186,7 @@ export default function RestaurantView({
         .landing-page { padding-bottom: 96px;  }
         .restaurant-header { padding: 16px 16px 24px; border-bottom: 1px solid var(--border-light); }
         .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .back-btn { padding: 4px; margin-left: -8px; color: var(--navy); }
+        .back-btn { padding: 4px; margin-left: -8px; color: var(--text-primary); }
         .header-actions { display: flex; gap: 8px; }
         .icon-btn { width: 36px; height: 36px; background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); cursor: pointer; }
         .icon-btn.heart { color: var(--danger); }

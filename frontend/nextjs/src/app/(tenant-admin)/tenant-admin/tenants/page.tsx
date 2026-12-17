@@ -1,5 +1,6 @@
 "use client";
 
+import { dialog } from "@/lib/dialog";
 import { useEffect, useMemo, useState } from "react";
 import {
   createTenant,
@@ -56,7 +57,7 @@ const defaultPaymentConfig: PaymentConfigRequest = {
 
 export default function TenantsPage() {
   useEffect(() => {
-    const t = localStorage.getItem("fg_tenant_admin_access_token");
+    const t = sessionStorage.getItem("fg_tenant_admin_access_token");
     if (!t) {
       if (typeof globalThis !== 'undefined' && globalThis.location) {
         globalThis.location.href = "/tenant-admin-login";
@@ -450,7 +451,7 @@ export default function TenantsPage() {
   async function onDeletePaymentConfig(config: PaymentConfigResponse) {
     if (!editingPaymentGateway) return;
 
-    if (!confirm(`Are you sure you want to delete the ${config.gatewayType} payment configuration? This action cannot be undone.`)) {
+    if (!(await dialog.confirm(`Are you sure you want to delete the ${config.gatewayType} payment configuration? This action cannot be undone.`))) {
       return;
     }
 
@@ -531,7 +532,7 @@ export default function TenantsPage() {
     const tenant = tenants.find(t => t.id === id);
     const tenantName = tenant?.name || "this tenant";
 
-    if (!confirm(`Are you sure you want to permanently delete "${tenantName}"? This action cannot be undone and will also delete the associated admin user.`)) {
+    if (!(await dialog.confirm(`Are you sure you want to permanently delete "${tenantName}"? This action cannot be undone and will also delete the associated admin user.`))) {
       return;
     }
     try {
@@ -564,7 +565,7 @@ export default function TenantsPage() {
   }
 
   async function onDeactivate(id: string) {
-    if (!confirm(`Are you sure you want to deactivate this tenant?`)) {
+    if (!(await dialog.confirm(`Are you sure you want to deactivate this tenant?`))) {
       return;
     }
     try {

@@ -34,7 +34,7 @@ export default function VegIndicator({ isVeg, size = 'sm', showText = false }: V
           display: flex; align-items: center; justify-content: center;
           width: ${box}px; height: ${box}px;
           border: 1.5px solid ${color};
-          border-radius: 2px; background: white;
+          border-radius: 2px; background: var(--bg-surface);
           padding: 2px;
         }
         .veg-dot {

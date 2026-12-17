@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ShieldCheck, Loader2, ArrowRight } from 'lucide-react';
 import { customerAuthApi } from '@/lib/api/customerAuth';
 import { useAuthStore } from '@/stores/auth';
+import { useTheme } from '@/styles/ThemeProvider';
 import Logo from '@/components/Logo';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
@@ -14,6 +15,7 @@ const COMMON_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { mode } = useTheme();
   const login = useAuthStore((state) => state.login);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   
@@ -122,8 +124,8 @@ function LoginContent() {
     }
   };
 
-  const handleVerifyOtp = async () => {
-    const fullOtp = otp.join('');
+  const handleVerifyOtp = async (otpOverride?: string) => {
+    const fullOtp = otpOverride ?? otp.join('');
     if (fullOtp.length !== 6) return;
 
     try {
@@ -148,23 +150,44 @@ function LoginContent() {
 
   const handleOtpChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
-    
+
+    const digit = value.slice(-1);
     const newOtp = [...otp];
-    newOtp[index] = value.slice(-1);
+    newOtp[index] = digit;
     setOtp(newOtp);
 
     if (value && index < 5) {
       otpRefs.current[index + 1]?.focus();
     }
-    
-    if (index === 5 && value) {
-        setTimeout(() => handleVerifyOtp(), 100);
+
+    if (index === 5 && digit) {
+        setTimeout(() => handleVerifyOtp(newOtp.join('')), 100);
     }
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  // SMS/clipboard autofill and manual paste deliver the whole code at once
+  // (often as near-simultaneous per-box events), rather than one digit per
+  // keystroke, so it needs its own handler instead of relying on onChange.
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+
+    const newOtp = [...otp];
+    for (let i = 0; i < 6; i++) newOtp[i] = pasted[i] || '';
+    setOtp(newOtp);
+
+    const nextIndex = Math.min(pasted.length, 5);
+    otpRefs.current[nextIndex]?.focus();
+
+    if (pasted.length === 6) {
+      setTimeout(() => handleVerifyOtp(pasted), 100);
     }
   };
 
@@ -326,7 +349,7 @@ function LoginContent() {
                   onSuccess={handleGoogleSuccess}
                   onError={() => setError('Google login failed')}
                   useOneTap
-                  theme="outline"
+                  theme={mode === 'dark' ? 'filled_black' : 'outline'}
                   shape="rectangular"
                   width="100%"
                 />
@@ -368,6 +391,7 @@ function LoginContent() {
                       value={digit}
                       onChange={(e) => handleOtpChange(i, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(i, e)}
+                      onPaste={handleOtpPaste}
                       className="otp-field"
                     />
                   ))}
@@ -405,7 +429,7 @@ function LoginContent() {
       <style jsx>{`
         .login-page {
           min-height: 100vh;
-          background: white;
+          background: var(--bg-surface);
           display: flex;
           flex-direction: column;
         }
@@ -419,7 +443,7 @@ function LoginContent() {
         }
         .back-btn {
           padding: 8px;
-          color: var(--navy);
+          color: var(--text-primary);
         }
         .spacer { width: 40px; }
         
@@ -442,7 +466,7 @@ function LoginContent() {
         .title {
           font-size: 28px;
           font-weight: 800;
-          color: var(--navy);
+          color: var(--text-primary);
           letter-spacing: -0.5px;
         }
         .subtitle {
@@ -471,7 +495,7 @@ function LoginContent() {
           transition: var(--transition-fast);
         }
         .mode-btn.active {
-          background: white;
+          background: var(--component-bg);
           color: var(--primary);
           box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
@@ -491,7 +515,7 @@ function LoginContent() {
           border-right: 1px solid var(--border-light);
           padding-right: 12px;
           font-weight: 800;
-          color: var(--navy);
+          color: var(--text-primary);
           font-size: 15px;
           z-index: 10;
         }
@@ -505,14 +529,14 @@ function LoginContent() {
           font-weight: 800;
           outline: none;
           transition: var(--transition-fast);
-          color: var(--navy);
+          color: var(--text-primary);
         }
         .login-input.with-prefix {
           padding-left: 64px;
         }
         .login-input:focus {
           border-color: rgba(75, 112, 245, 0.2);
-          background: white;
+          background: var(--bg-surface);
           box-shadow: 0 4px 12px rgba(75, 112, 245, 0.05);
         }
         .email-input-container {
@@ -523,7 +547,7 @@ function LoginContent() {
           top: 100%;
           left: 0;
           right: 0;
-          background: white;
+          background: var(--component-bg);
           border: 1px solid var(--border-light);
           border-radius: var(--radius-md);
           margin-top: 4px;
@@ -539,7 +563,7 @@ function LoginContent() {
           border: none;
           font-size: 14px;
           font-weight: 600;
-          color: var(--navy);
+          color: var(--text-primary);
           cursor: pointer;
           transition: var(--transition-fast);
           display: block;
@@ -619,11 +643,12 @@ function LoginContent() {
           font-size: 20px;
           font-weight: 800;
           outline: none;
+          color: var(--text-primary);
           transition: var(--transition-fast);
         }
         .otp-field:focus {
           border-color: var(--primary);
-          background: white;
+          background: var(--bg-surface);
         }
         .verify-btn {
             margin-top: 8px;

@@ -1,4 +1,4 @@
-import { PaginatedResponse } from "./common";
+import { PaginatedResponse, handleUnauthorized } from "./common";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
@@ -7,9 +7,9 @@ function getAuthHeader(): Record<string, string> {
   const path = window.location.pathname;
   let token: string | null = null;
   if (path.includes("/client-admin")) {
-    token = localStorage.getItem("fg_client_admin_access_token");
+    token = sessionStorage.getItem("fg_client_admin_access_token");
   } else {
-    token = localStorage.getItem("fg_staff_access_token");
+    token = sessionStorage.getItem("fg_staff_access_token");
   }
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -26,6 +26,15 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
+
+
+    if (res.status === 401) {
+
+
+      handleUnauthorized();
+
+
+    }
     let msg = `Request failed (${res.status})`;
     try {
       const body = await res.json();

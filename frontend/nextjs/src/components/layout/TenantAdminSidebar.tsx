@@ -38,10 +38,10 @@ const TenantAdminSidebar = () => {
   const router = useRouter();
 
   const handleLogout = () => {
-    localStorage.removeItem('fg_tenant_admin_access_token');
-    localStorage.removeItem('fg_tenant_admin_refresh_token');
-    localStorage.removeItem('fg_admin_access_token');
-    localStorage.removeItem('fg_admin_refresh_token');
+    sessionStorage.removeItem('fg_tenant_admin_access_token');
+    sessionStorage.removeItem('fg_tenant_admin_refresh_token');
+    sessionStorage.removeItem('fg_admin_access_token');
+    sessionStorage.removeItem('fg_admin_refresh_token');
     router.push('/tenant-admin-login');
   };
 

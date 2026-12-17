@@ -1,24 +1,66 @@
 'use client';
 
+import { dialog } from "@/lib/dialog";
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { listOrders, formatPrice, getOrderStatusInfo, createPaymentLink } from '@/lib/api/customer';
 import { useCartStore } from '@/stores/cart';
 import { ChevronLeft, ChevronRight, ShoppingBag, Receipt, ArrowRight } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCustomer } from '@/contexts/CustomerContext';
+import LoginSheet from '@/components/user/auth/LoginSheet';
 export default function OrdersHistoryPage() {
   const router = useRouter();
   const params = useParams();
   const outletId = params?.outletId as string;
-  const { user } = useCustomer();
+  const { user, isAuthenticated } = useCustomer();
+  const [showLogin, setShowLogin] = useState(false);
 
-
-  
   const { data: orders, isLoading, isError, error } = useQuery({
-    queryKey: ['orders-history', outletId],
-    queryFn: () => listOrders(20, outletId || undefined, user?.id || undefined), 
-    enabled: true 
+    queryKey: ['orders-history', outletId, user?.id],
+    queryFn: () => listOrders(20, outletId || undefined, user?.id || undefined),
+    enabled: isAuthenticated,
+    retry: false,
   });
+
+  // Order history is tied to a customer identity; a logged-out visitor has
+  // no orders to fetch, so ask them to sign in instead of hitting (and
+  // failing) the authenticated endpoint.
+  if (!isAuthenticated) {
+    return (
+      <div className="orders-history-page">
+        <header className="history-header">
+          <button onClick={() => router.push(`/user/${outletId}`)} className="back-btn">
+            <ChevronLeft size={24} />
+          </button>
+          <h1 className="header-title">Your Orders</h1>
+        </header>
+        <div className="empty-history">
+          <div className="empty-icon-wrap">
+            <Receipt size={36} />
+          </div>
+          <h2 className="empty-title">Sign in to view your orders</h2>
+          <p className="empty-text">Log in with your mobile number to see your order history and track active orders.</p>
+          <button onClick={() => setShowLogin(true)} className="start-btn">
+            Sign In
+            <ArrowRight size={20} />
+          </button>
+        </div>
+        <LoginSheet isOpen={showLogin} onClose={() => setShowLogin(false)} />
+        <style jsx>{`
+          .orders-history-page { background: var(--bg-app); min-height: 100vh; padding-bottom: 96px; }
+          .history-header { position: sticky; top: 0; z-index: 40; background: var(--bg-surface); border-bottom: 1px solid var(--border-light); height: 64px; display: flex; align-items: center; padding: 0 16px; gap: 16px; }
+          .back-btn { padding: 8px; margin-left: -8px; color: var(--text-main); border-radius: 50%; }
+          .header-title { font-size: 18px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+          .empty-history { padding: 80px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+          .empty-icon-wrap { width: 80px; height: 80px; background: var(--bg-surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-light); margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+          .empty-title { font-size: 22px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; }
+          .empty-text { font-size: 14px; color: var(--text-muted); font-weight: 500; line-height: 1.6; margin-bottom: 32px; max-width: 260px; }
+          .start-btn { height: 56px; padding: 0 40px; background: var(--primary); color: white; border-radius: 16px; font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 12px; box-shadow: 0 12px 24px rgba(75, 112, 245, 0.2); }
+        `}</style>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -127,7 +169,7 @@ export default function OrdersHistoryPage() {
                                                     const link = await createPaymentLink(order.id);
                                                     if (link.paymentLink) window.open(link.paymentLink, '_blank');
                                                 } catch (err) {
-                                                    alert('Failed to generate payment link');
+                                                    dialog.alert('Failed to generate payment link');
                                                 }
                                             }}
                                         >

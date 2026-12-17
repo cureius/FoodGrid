@@ -8,6 +8,7 @@ import com.foodgrid.auth.repo.EmployeeRepository;
 import com.foodgrid.auth.repo.ScheduleRepository;
 import com.foodgrid.common.util.Ids;
 import io.quarkus.security.identity.SecurityIdentity;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -24,6 +25,7 @@ public class ScheduleAdminService {
   @Inject ScheduleRepository scheduleRepository;
   @Inject EmployeeRepository employeeRepository;
   @Inject SecurityIdentity identity;
+  @Inject JsonWebToken jwt;
 
   public List<ShiftScheduleResponse> list(String outletId, String employeeId, String from, String to) {
     enforceOutlet(outletId);
@@ -116,7 +118,19 @@ public class ScheduleAdminService {
   }
 
   private String claim(String name) {
-    Object v = identity.getAttributes().get(name);
+    // Prefer the JWT claim: the SecurityIdentity's attributes map is never
+    // populated with custom claims (only RolesAugmentor touches it, and only
+    // for roles), so reading identity.getAttributes() alone always returned null.
+    if (jwt != null) {
+      try {
+        final Object c = jwt.getClaim(name);
+        if (c != null) {
+          final String s = c.toString();
+          if (!s.isBlank()) return s;
+        }
+      } catch (final Exception ignored) { }
+    }
+    final Object v = identity.getAttributes().get(name);
     return v == null ? null : v.toString();
   }
 

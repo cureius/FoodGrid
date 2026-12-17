@@ -1,3 +1,4 @@
+import { handleUnauthorized } from "./common";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
@@ -11,6 +12,15 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
+
+
+    if (res.status === 401) {
+
+
+      handleUnauthorized();
+
+
+    }
     let msg = `Request failed (${res.status})`;
     try {
       const body = await res.json();
@@ -35,7 +45,7 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 function staffAuthHeader(): Record<string, string> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("fg_staff_access_token") : null;
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("fg_staff_access_token") : null;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 

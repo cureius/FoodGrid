@@ -1,5 +1,6 @@
 "use client";
 
+import { dialog } from "@/lib/dialog";
 import { useEffect, useMemo, useState } from "react";
 import { 
   listAdminUsers, 
@@ -17,7 +18,7 @@ import { isTenantAdmin } from "@/lib/utils/admin";
 
 export default function UsersPage() {
   useEffect(() => {
-    const t = localStorage.getItem("fg_tenant_admin_access_token");
+    const t = sessionStorage.getItem("fg_tenant_admin_access_token");
     if (!t) {
       if (typeof globalThis !== 'undefined' && globalThis.location) {
         globalThis.location.href = "/tenant-admin-login";
@@ -130,7 +131,7 @@ export default function UsersPage() {
   }
 
   async function onDelete(id: string) {
-    if (!confirm("Are you sure you want to delete this user?")) return;
+    if (!(await dialog.confirm("Are you sure you want to delete this user?"))) return;
     try {
       setSaving(true);
       await deleteAdminUser(id);

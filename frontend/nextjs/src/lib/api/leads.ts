@@ -1,3 +1,4 @@
+import { handleUnauthorized } from "./common";
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
@@ -11,6 +12,15 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
+
+
+    if (res.status === 401) {
+
+
+      handleUnauthorized();
+
+
+    }
     let msg = `Request failed (${res.status})`;
     try {
       const body = await res.json();
@@ -39,11 +49,11 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 function adminOnlyAuthHeader(): Record<string, string> {
-  const tenantAdminToken = typeof window !== "undefined" ? localStorage.getItem("fg_tenant_admin_access_token") : null;
+  const tenantAdminToken = typeof window !== "undefined" ? sessionStorage.getItem("fg_tenant_admin_access_token") : null;
   if (tenantAdminToken) {
     return { Authorization: `Bearer ${tenantAdminToken}` };
   }
-  const adminToken = typeof window !== "undefined" ? localStorage.getItem("fg_admin_access_token") : null;
+  const adminToken = typeof window !== "undefined" ? sessionStorage.getItem("fg_admin_access_token") : null;
   return adminToken ? { Authorization: `Bearer ${adminToken}` } : {};
 }
 

@@ -186,7 +186,7 @@ function StatCard({ title, value, subtitle, icon, color, bgColor, trend, loading
 
 export default function Page() {
   useEffect(() => {
-    const t = localStorage.getItem("fg_client_admin_access_token");
+    const t = sessionStorage.getItem("fg_client_admin_access_token");
     if (!t) window.location.href = "/client-admin/login";
   }, []);
 

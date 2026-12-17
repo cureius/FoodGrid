@@ -1,5 +1,6 @@
 "use client";
 
+import { dialog } from "@/lib/dialog";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
@@ -91,7 +92,7 @@ export default function IntegrationsPage() {
       setEditChannel(null);
       await fetchIntegrations();
     } catch (err: any) {
-      alert(err?.message || "Failed to save integration");
+      dialog.alert(err?.message || "Failed to save integration");
     } finally {
       setActionLoading(null);
     }
@@ -101,9 +102,9 @@ export default function IntegrationsPage() {
     try {
       setActionLoading(`test-${channel}`);
       await testIntegration(outletId, channel);
-      alert(`${channel} connection successful!`);
+      dialog.alert(`${channel} connection successful!`);
     } catch (err: any) {
-      alert(`Connection failed: ${err?.message}`);
+      dialog.alert(`Connection failed: ${err?.message}`);
     } finally {
       setActionLoading(null);
     }
@@ -113,10 +114,10 @@ export default function IntegrationsPage() {
     try {
       setActionLoading(`sync-${channel}-${direction}`);
       await syncMenu(outletId, channel, direction);
-      alert(`Menu sync ${direction.toLowerCase()} initiated successfully!`);
+      dialog.alert(`Menu sync ${direction.toLowerCase()} initiated successfully!`);
       await fetchIntegrations();
     } catch (err: any) {
-      alert(`Sync failed: ${err?.message}`);
+      dialog.alert(`Sync failed: ${err?.message}`);
     } finally {
       setActionLoading(null);
     }

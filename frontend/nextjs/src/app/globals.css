@@ -80,12 +80,34 @@
   --radius-xl: 24px;
   --radius-full: 9999px;
 
+  /* Aliases (resolve per theme) */
+  --bg-card: var(--bg-surface);
+  --status-red: var(--danger);
+  --status-green: var(--success);
+  --status-orange: var(--warning);
+
+  /* POS/client-admin module CSS references these names, which were never
+     defined anywhere (a copy/paste naming mismatch with the tokens above).
+     Undefined custom properties resolve to nothing, so border-radius and
+     box-shadow silently dropped out and `background: var(--primary-blue)`
+     left buttons with no fill at all — most visible in dark mode where
+     there's no light background to mask the missing shadow/radius. */
+  --radius-button: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --shadow-card: var(--shadow-md);
+  --shadow-button: var(--shadow-sm);
+  --primary-blue: var(--primary);
+  --primary-blue-hover: var(--primary-hover);
+
   /* Transitions */
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s ease;
 }
 
 [data-theme="dark"] {
+  /* Native controls: dropdowns, checkboxes, date pickers, scrollbars */
+  color-scheme: dark;
+
   /* Backgrounds */
   --bg-primary: #0A0E1A;
   --bg-secondary: #151B2E;
@@ -183,6 +205,23 @@ button {
 
 input, textarea {
   font-family: inherit;
+}
+
+/* Form fields without their own colors. :where() keeps specificity at zero
+   so component styles still win. */
+:where([data-theme="dark"] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea)) {
+  background-color: var(--component-bg);
+  color: var(--text-primary);
+}
+
+:where([data-theme="dark"]) ::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Third-party iframes (e.g. Google sign-in) render light; without this the
+   browser paints an opaque white box behind them in dark mode. */
+[data-theme="dark"] iframe {
+  color-scheme: light;
 }
 
 a {

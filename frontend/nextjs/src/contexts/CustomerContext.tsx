@@ -27,10 +27,10 @@ export function CustomerProvider({ children }: { readonly children: ReactNode })
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
 
-  // Sync with localStorage on mount (Zustand persist structure)
+  // Sync with sessionStorage on mount (Zustand persist structure)
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = sessionStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed?.state) {

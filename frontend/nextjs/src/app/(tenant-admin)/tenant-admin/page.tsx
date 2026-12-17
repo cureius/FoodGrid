@@ -19,7 +19,7 @@ export default function Page() {
   const [data, setData] = useState<GlobalAnalyticsResponse | null>(null);
 
   useEffect(() => {
-    const t = localStorage.getItem("fg_tenant_admin_access_token") || localStorage.getItem("fg_admin_access_token");
+    const t = sessionStorage.getItem("fg_tenant_admin_access_token") || sessionStorage.getItem("fg_admin_access_token");
     if (!t) window.location.href = "/tenant-admin-login";
 
     async function load() {
@@ -119,9 +119,10 @@ export default function Page() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: 24 }}>
         {/* Recent Activity */}
         <div style={{ 
-          background: "white", 
+          background: "var(--bg-card)", 
           borderRadius: 16, 
-          boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+          boxShadow: "var(--shadow-sm)",
+          border: "1px solid var(--border-light)",
           overflow: "hidden"
         }}>
           <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--component-border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -161,9 +162,10 @@ export default function Page() {
 
         {/* Quick Actions */}
         <div style={{ 
-          background: "white", 
+          background: "var(--bg-card)", 
           borderRadius: 16, 
-          boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+          boxShadow: "var(--shadow-sm)",
+          border: "1px solid var(--border-light)",
           overflow: "hidden"
         }}>
           <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--component-border)" }}>

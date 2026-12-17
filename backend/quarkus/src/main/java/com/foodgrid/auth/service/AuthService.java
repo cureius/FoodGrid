@@ -29,6 +29,9 @@ public class AuthService {
   @Inject EmployeeRepository employeeRepository;
   @Inject EmployeeCredentialRepository credentialRepository;
   @Inject EmployeeRoleRepository roleRepository;
+
+  @org.eclipse.microprofile.config.inject.ConfigProperty(name = "foodgrid.auth.enforce-device-outlet", defaultValue = "true")
+  boolean enforceDeviceOutlet;
   @Inject ShiftRepository shiftRepository;
   @Inject ShiftSessionRepository sessionRepository;
   @Inject ScheduleRepository scheduleRepository;
@@ -39,6 +42,9 @@ public class AuthService {
   @Inject JwtIssuer jwtIssuer;
   @Inject AuditLogService audit;
   @Inject AppLogger appLogger;
+  @Inject PasswordResetService passwordResetService;
+
+  private static final String PIN_CREDENTIAL_LABEL = "PIN";
 
   @Transactional
   public LoginContextResponse getLoginContext(final String deviceCode, final String email) {
@@ -67,10 +73,7 @@ public class AuthService {
       });
 
     // Ensure device is associated with the employee's outlet
-    if (!device.outletId.equals(outletId)) {
-      appLogger.logSecurityWarning(LOG, "DEVICE_OUTLET_MISMATCH", "deviceCode=" + deviceCode + ", expected=" + outletId + ", actual=" + device.outletId);
-      throw AuthorizationException.deviceMismatch();
-    }
+    ensureDeviceOutlet(device, outletId, "DEVICE_OUTLET_MISMATCH");
 
     final Outlet outlet = outletRepository.findByIdOptional(outletId)
       .orElseThrow(() -> ResourceNotFoundException.outlet(outletId));
@@ -91,10 +94,27 @@ public class AuthService {
       .toList();
 
     return new LoginContextResponse(
-      new OutletDto(outlet.id, outlet.name, outlet.timezone),
+      new OutletDto(outlet.id, outlet.name, outlet.timezone, outlet.serviceMode == null ? "CAFE" : outlet.serviceMode.name(), outlet.kotEnabled),
       employees,
       employee.id
     );
+  }
+
+  /**
+   * A terminal (device code) is bound to one outlet. With {@code foodgrid.auth.enforce-device-outlet=true}
+   * (the default) a mismatch is rejected. With it set to false (env FOODGRID_ENFORCE_DEVICE_OUTLET=false)
+   * the check is skipped and the device is re-bound to the employee's outlet.
+   */
+  private void ensureDeviceOutlet(final PosDevice device, final String outletId, final String event) {
+    if (device.outletId.equals(outletId)) return;
+    if (!enforceDeviceOutlet) {
+      appLogger.info(LOG, "Device-outlet check disabled: re-binding device %s from outlet %s to %s", device.deviceCode, device.outletId, outletId);
+      device.outletId = outletId;
+      deviceRepository.persist(device);
+      return;
+    }
+    appLogger.logSecurityWarning(LOG, event, "deviceCode=" + device.deviceCode + ", expected=" + outletId + ", actual=" + device.outletId);
+    throw AuthorizationException.deviceMismatch();
   }
 
   @Transactional
@@ -164,10 +184,7 @@ public class AuthService {
       .orElseThrow(() -> ResourceNotFoundException.device(request.deviceId()));
 
     // Ensure device is associated with the employee's outlet
-    if (!device.outletId.equals(outletId)) {
-      appLogger.logSecurityWarning(LOG, "DEVICE_OUTLET_MISMATCH_OTP", "device=" + request.deviceId() + ", expected=" + outletId);
-      throw AuthorizationException.deviceMismatch();
-    }
+    ensureDeviceOutlet(device, outletId, "DEVICE_OUTLET_MISMATCH_OTP");
 
     final String otp = otpService.generateOtp(PIN_LENGTH);
 
@@ -264,6 +281,75 @@ public class AuthService {
     audit.record("EMPLOYEE_LOGIN_OTP", device.outletId, "Employee", employee.id, "deviceId=" + device.id);
 
     return LoginResponse.from(employee, outlet, roles, shift, session, accessToken, refreshToken);
+  }
+
+  /**
+   * Starts a "forgot PIN" flow: emails a one-time code to the employee's address.
+   * Unlike pin-otp/request, this is not tied to a device — an employee can request
+   * this from any browser, since the point is they may not have access to their
+   * usual POS device's login context either.
+   */
+  @Transactional
+  public ForgotPinResponse forgotPin(final ForgotPinRequest request) {
+    appLogger.info(LOG, "Forgot-PIN request for email=%s", request.email());
+
+    final Employee employee = employeeRepository.findByEmail(request.email())
+      .orElseThrow(() -> {
+        appLogger.logSecurityEvent(LOG, "FORGOT_PIN_UNKNOWN_EMAIL", "email=" + request.email());
+        return ResourceNotFoundException.employeeByEmail(request.email());
+      });
+
+    if (employee.status != Employee.EmployeeStatus.ACTIVE) {
+      appLogger.logSecurityEvent(LOG, "FORGOT_PIN_INACTIVE_EMPLOYEE", "employee=" + employee.id);
+      throw AuthenticationException.accountLocked();
+    }
+
+    final PasswordResetChallenge ch = passwordResetService.requestReset(
+      PasswordResetChallenge.ACCOUNT_TYPE_EMPLOYEE, employee.id, employee.email, PIN_CREDENTIAL_LABEL);
+
+    audit.record("EMPLOYEE_PIN_RESET_REQUESTED", employee.outletId, "Employee", employee.id, null);
+
+    return new ForgotPinResponse("SENT", ch.id, otpService.maskEmail(employee.email));
+  }
+
+  @Transactional
+  public ForgotPinResponse resendForgotPin(final ResendForgotPinRequest request) {
+    final PasswordResetChallenge ch = passwordResetService.resend(request.challengeId(), PIN_CREDENTIAL_LABEL);
+    return new ForgotPinResponse("SENT", ch.id, otpService.maskEmail(ch.email));
+  }
+
+  /**
+   * Completes a "forgot PIN" flow: verifies the OTP and sets a brand new PIN,
+   * clearing any lockout from prior failed PIN attempts. Does not log the
+   * employee in — they log in afterwards with the new PIN as usual.
+   */
+  @Transactional
+  public ResetPinResponse resetPin(final ResetPinRequest request) {
+    validateSixDigit(request.newPin());
+
+    final PasswordResetChallenge ch = passwordResetService.verifyAndConsume(
+      request.challengeId(), request.otp(), PasswordResetChallenge.ACCOUNT_TYPE_EMPLOYEE);
+
+    final Employee employee = employeeRepository.findByIdOptional(ch.accountId)
+      .orElseThrow(() -> ResourceNotFoundException.employee(ch.accountId));
+
+    final EmployeeCredential cred = credentialRepository.findByEmployeeId(employee.id)
+      .orElseGet(() -> {
+        final EmployeeCredential c = new EmployeeCredential();
+        c.employeeId = employee.id;
+        return c;
+      });
+
+    cred.pinHash = pinHasher.hash(request.newPin());
+    cred.failedPinAttempts = 0;
+    cred.lockedUntil = null;
+    cred.pinUpdatedAt = java.util.Date.from(Instant.now());
+    credentialRepository.persist(cred);
+
+    audit.record("EMPLOYEE_PIN_RESET", employee.outletId, "Employee", employee.id, null);
+    appLogger.logSecurityEvent(LOG, "EMPLOYEE_PIN_RESET_SUCCESS", "employee=" + employee.id);
+
+    return new ResetPinResponse("SUCCESS");
   }
 
   private static void validateSixDigit(final String value) {

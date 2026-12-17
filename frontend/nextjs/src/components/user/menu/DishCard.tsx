@@ -4,11 +4,9 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { getImageUrl, formatPrice, MenuItem } from '@/lib/api/customer';
 import { useCartStore } from '@/stores/cart';
-import { useAuthStore } from '@/stores/auth';
 import VegIndicator from '@/components/user/ui/VegIndicator';
 import QuantityControl from '@/components/user/ui/QuantityControl';
 import DishModal from '@/components/user/menu/DishModal';
-import LoginSheet from '@/components/user/auth/LoginSheet';
 import { Plus, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -18,25 +16,17 @@ interface DishCardProps {
 
 export default function DishCard({ item }: DishCardProps) {
   const { addItem, updateQuantity, getItemQuantity, findExistingItem } = useCartStore();
-  const { isAuthenticated } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const quantity = getItemQuantity(item.id);
 
+  // Browsing and building a cart never requires login; login is only asked
+  // for at checkout, when the order is actually placed.
   const handleAddClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isAuthenticated) {
-      setIsLoginOpen(true);
-      return;
-    }
     addItem(item, 1);
   };
 
   const handleCardClick = () => {
-    if (!isAuthenticated) {
-      setIsLoginOpen(true);
-      return;
-    }
     setIsModalOpen(true);
   };
   return (
@@ -250,11 +240,11 @@ export default function DishCard({ item }: DishCardProps) {
         `}</style>
       </motion.div>
 
-      {/* <DishModal 
-        item={item} 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-      /> */}
+      <DishModal
+        item={item}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </>
   );
 }

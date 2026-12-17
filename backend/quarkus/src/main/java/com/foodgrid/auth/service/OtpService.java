@@ -39,6 +39,12 @@ public class OtpService {
   @ConfigProperty(name = "resend.api.key")
   String resendApiKey;
 
+  @ConfigProperty(name = "msg91.auth.key")
+  java.util.Optional<String> msg91AuthKey;
+
+  @ConfigProperty(name = "msg91.template.id")
+  java.util.Optional<String> msg91TemplateId;
+
   private final ObjectMapper objectMapper = new ObjectMapper();
   private final HttpClient httpClient = HttpClient.newBuilder()
           .connectTimeout(Duration.ofSeconds(30))
@@ -99,6 +105,167 @@ public class OtpService {
       }
     }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool())
       .onFailure().invoke(e -> LOG.errorf("Email service error: %s", e.getMessage()));
+  }
+
+  public Uni<Object> sendPasswordResetEmail(final String toEmail, final String otp, final String credentialLabel) {
+    return Uni.createFrom().item(() -> {
+      try {
+        final String subject = "FoodGrid - Reset your " + credentialLabel;
+        final String htmlContent = buildPasswordResetEmailTemplate(otp, credentialLabel);
+
+        final Map<String, Object> emailRequest = new HashMap<>();
+        emailRequest.put("from", fromEmail);
+        emailRequest.put("to", toEmail);
+        emailRequest.put("subject", subject);
+        emailRequest.put("html", htmlContent);
+
+        final String jsonBody = objectMapper.writeValueAsString(emailRequest);
+
+        final HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.resend.com/emails"))
+                .header("Authorization", "Bearer " + resendApiKey)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(30))
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        final HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 200) {
+          final Map<String, Object> responseBody = objectMapper.readValue(response.body(), Map.class);
+          final String responseId = (String) responseBody.get("id");
+          LOG.infof("Password reset email sent successfully to %s via Resend API. Response ID: %s", maskEmail(toEmail), responseId);
+          return null;
+        } else {
+          LOG.errorf("Failed to send password reset email to %s via Resend API. Status: %d, Error: %s",
+              maskEmail(toEmail), response.statusCode(), response.body());
+          return sendPasswordResetEmailViaSmtp(toEmail, otp, credentialLabel);
+        }
+      } catch (final Exception e) {
+        LOG.errorf("Failed to send password reset email to %s via Resend API: %s", maskEmail(toEmail), e.getMessage());
+        return sendPasswordResetEmailViaSmtp(toEmail, otp, credentialLabel);
+      }
+    }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool())
+      .onFailure().invoke(e -> LOG.errorf("Password reset email service error: %s", e.getMessage()));
+  }
+
+  private Object sendPasswordResetEmailViaSmtp(final String toEmail, final String otp, final String credentialLabel) {
+    try {
+      final String subject = "FoodGrid - Reset your " + credentialLabel;
+      final String htmlContent = buildPasswordResetEmailTemplate(otp, credentialLabel);
+
+      final Mail mail = Mail.withHtml(toEmail, subject, htmlContent)
+              .setFrom(fromEmail);
+
+      mailer.send(mail);
+      LOG.infof("Password reset email sent successfully to %s via SMTP fallback", maskEmail(toEmail));
+      return null;
+    } catch (final Exception e) {
+      LOG.errorf("Failed to send password reset email to %s via SMTP fallback: %s", maskEmail(toEmail), e.getMessage());
+      throw new RuntimeException("Email service unavailable", e);
+    }
+  }
+
+  private String buildPasswordResetEmailTemplate(final String otp, final String credentialLabel) {
+    return """
+      <!DOCTYPE html>
+      <html>
+      <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>FoodGrid Password Reset</title>
+          <style>
+              body {
+                  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                  line-height: 1.6;
+                  color: #333;
+                  max-width: 600px;
+                  margin: 0 auto;
+                  padding: 20px;
+                  background-color: #f4f4f4;
+              }
+              .container {
+                  background-color: white;
+                  padding: 30px;
+                  border-radius: 10px;
+                  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+              }
+              .header {
+                  text-align: center;
+                  margin-bottom: 30px;
+              }
+              .logo {
+                  font-size: 28px;
+                  font-weight: bold;
+                  color: #2c3e50;
+                  margin-bottom: 10px;
+              }
+              .otp-box {
+                  /* Note the DOUBLE %% below to escape them for Java Formatter */
+                  background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%);
+                  color: white;
+                  font-size: 32px;
+                  font-weight: bold;
+                  text-align: center;
+                  padding: 20px;
+                  border-radius: 8px;
+                  margin: 20px 0;
+                  letter-spacing: 5px;
+                  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+              }
+              .instructions {
+                  text-align: center;
+                  margin: 20px 0;
+                  font-size: 16px;
+              }
+              .footer {
+                  text-align: center;
+                  margin-top: 30px;
+                  font-size: 12px;
+                  color: #666;
+              }
+              .security-note {
+                  background-color: #fff3cd;
+                  border: 1px solid #ffeaa7;
+                  color: #856404;
+                  padding: 15px;
+                  border-radius: 5px;
+                  margin: 20px 0;
+              }
+          </style>
+      </head>
+      <body>
+          <div class="container">
+              <div class="header">
+                  <div class="logo">🍔 FoodGrid</div>
+                  <h2>Reset your %s</h2>
+              </div>
+
+              <div class="instructions">
+                  <p>Use this code to confirm it's you and set a new %s:</p>
+              </div>
+
+              <div class="otp-box">
+                  %s
+              </div>
+
+              <div class="instructions">
+                  <p><strong>This code will expire in 10 minutes.</strong></p>
+                  <p>Enter it in the app along with your new %s.</p>
+              </div>
+
+              <div class="security-note">
+                  <strong>🔒 Security Notice:</strong> If you didn't request this, you can safely
+                  ignore this email — your %s will not change.
+              </div>
+
+              <div class="footer">
+                  <p>&copy; 2024 FoodGrid. All rights reserved.</p>
+              </div>
+          </div>
+      </body>
+      </html>
+      """.formatted(credentialLabel, credentialLabel, otp, credentialLabel, credentialLabel);
   }
 
   private Object sendOtpEmailViaSmtp(final String toEmail, final String otp) {
@@ -223,14 +390,38 @@ public class OtpService {
   }
 
   public void sendOtpSms(final String mobileNumber, final String otp) {
-    // Stub: replace with real SMS gateway integration (e.g., Twilio, AWS SNS, etc.)
-    // For now, log to console for development
-    LOG.infof("Sending OTP SMS to %s: %s", mobileNumber, otp);
+    if (msg91AuthKey.isEmpty() || msg91AuthKey.get().isBlank()
+        || msg91TemplateId.isEmpty() || msg91TemplateId.get().isBlank()) {
+      // No MSG91 credentials configured yet: fall back to logging, same as
+      // before, so local dev keeps working without a real SMS account.
+      LOG.infof("Sending OTP SMS to %s: %s", mobileNumber, otp);
+      return;
+    }
 
-    // Example SMS gateway integration (commented out):
-    // TwilioSmsService.sendSms(mobileNumber, String.format("Your FoodGrid OTP is: %s. Valid for 5 minutes.", otp));
-    // or
-    // AwsSnsService.publishSms(mobileNumber, String.format("Your FoodGrid OTP is: %s. Valid for 5 minutes.", otp));
+    try {
+      final String url = "https://control.msg91.com/api/v5/otp"
+          + "?template_id=" + msg91TemplateId.get()
+          + "&mobile=91" + mobileNumber
+          + "&authkey=" + msg91AuthKey.get()
+          + "&otp=" + otp;
+
+      final HttpRequest request = HttpRequest.newBuilder()
+          .uri(URI.create(url))
+          .timeout(Duration.ofSeconds(15))
+          .POST(HttpRequest.BodyPublishers.noBody())
+          .build();
+
+      final HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+      if (response.statusCode() == 200) {
+        LOG.infof("OTP SMS sent to %s via MSG91", mobileNumber);
+      } else {
+        LOG.errorf("Failed to send OTP SMS to %s via MSG91. Status: %d, Body: %s",
+            mobileNumber, response.statusCode(), response.body());
+      }
+    } catch (final Exception e) {
+      LOG.errorf(e, "Error sending OTP SMS to %s via MSG91", mobileNumber);
+    }
   }
 
   public String maskEmail(final String email) {

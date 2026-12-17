@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+  <!-- Additive only: creates a new table, touches no existing data. -->
+  <changeSet id="18-create-menu-item-order-type-prices" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <tableExists tableName="menu_item_order_type_prices"/>
+      </not>
+    </preConditions>
+    <createTable tableName="menu_item_order_type_prices">
+      <column name="id" type="VARCHAR(36)">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="outlet_id" type="VARCHAR(36)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="menu_item_id" type="VARCHAR(36)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="order_type" type="VARCHAR(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="price" type="DECIMAL(12,2)"/>
+      <column name="available" type="BOOLEAN" defaultValueBoolean="true">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="DATETIME(6)"/>
+      <column name="updated_at" type="DATETIME(6)"/>
+    </createTable>
+    <addUniqueConstraint tableName="menu_item_order_type_prices"
+                         columnNames="menu_item_id, order_type"
+                         constraintName="uq_menu_item_order_type"/>
+    <createIndex tableName="menu_item_order_type_prices" indexName="idx_mi_ot_prices_outlet">
+      <column name="outlet_id"/>
+    </createIndex>
+  </changeSet>
+</databaseChangeLog>

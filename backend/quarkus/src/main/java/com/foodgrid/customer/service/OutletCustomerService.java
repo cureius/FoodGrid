@@ -31,6 +31,6 @@ public class OutletCustomerService {
   }
 
   private static OutletResponse toResponse(final Outlet o) {
-    return new OutletResponse(o.id, o.ownerId, o.name, o.timezone, o.status.name());
+    return new OutletResponse(o.id, o.ownerId, o.name, o.timezone, o.status.name(), o.serviceMode == null ? "CAFE" : o.serviceMode.name(), o.kotEnabled);
   }
 }

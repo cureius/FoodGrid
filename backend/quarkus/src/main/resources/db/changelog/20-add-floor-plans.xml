@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+  <!-- Additive only: a new floors table, plus nullable placement columns on dining_tables.
+       Existing tables are untouched in behaviour; they simply have no floor/position yet ("unplaced"). -->
+  <changeSet id="20-create-floors" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not><tableExists tableName="floors"/></not>
+    </preConditions>
+    <createTable tableName="floors">
+      <column name="id" type="VARCHAR(36)">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="outlet_id" type="VARCHAR(36)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="name" type="VARCHAR(120)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="sort_order" type="INT" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+      <column name="width" type="INT" defaultValueNumeric="1200">
+        <constraints nullable="false"/>
+      </column>
+      <column name="height" type="INT" defaultValueNumeric="800">
+        <constraints nullable="false"/>
+      </column>
+      <!-- Drawn structure (walls etc.) as JSON, owned by the editor. -->
+      <column name="layout_json" type="LONGTEXT"/>
+      <column name="created_at" type="DATETIME"/>
+      <column name="updated_at" type="DATETIME"/>
+    </createTable>
+    <createIndex tableName="floors" indexName="idx_floors_outlet">
+      <column name="outlet_id"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet id="20-add-dining-table-placement" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not><columnExists tableName="dining_tables" columnName="floor_id"/></not>
+    </preConditions>
+    <addColumn tableName="dining_tables">
+      <column name="floor_id" type="VARCHAR(36)"/>
+      <column name="pos_x" type="INT"/>
+      <column name="pos_y" type="INT"/>
+      <column name="width" type="INT"/>
+      <column name="height" type="INT"/>
+      <column name="rotation" type="INT" defaultValueNumeric="0"/>
+      <column name="shape" type="VARCHAR(16)" defaultValue="RECT"/>
+    </addColumn>
+  </changeSet>
+</databaseChangeLog>

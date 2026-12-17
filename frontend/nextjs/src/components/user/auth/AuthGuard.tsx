@@ -1,49 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { useAuthStore } from '@/stores/auth';
-import LoginSheet from './LoginSheet';
-
-interface AuthGuardProps {
-  children: React.ReactNode;
-}
-
-export default function AuthGuard({ children }: AuthGuardProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { isAuthenticated } = useAuthStore();
-  const [showLogin, setShowLogin] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  useEffect(() => {
-    setIsInitialized(true);
-    
-    // Page list that requiring auth
-    const isPublic = pathname === '/user/login';
-    const isUserRoute = pathname.startsWith('/user');
-
-    if (isUserRoute && !isPublic && !isAuthenticated) {
-        router.replace(`/user/login?redirect=${pathname}`);
-    }
-  }, [isAuthenticated, pathname, router]);
-
-  const handleLoginSuccess = () => {
-    setShowLogin(false);
-  };
-
-  const handleClose = () => {
-    setShowLogin(false);
-    if (!isAuthenticated) {
-      router.replace('/user/login');
-    }
-  };
-
-  if (!isInitialized) return null;
-
-  return (
-    <>
-      {children}
-    </>
-  );
+// Browsing the customer app (menu, cart, etc.) no longer requires login up
+// front. Login is asked for only at the point an action actually needs a
+// customer identity (e.g. placing an order in checkout, or viewing
+// account/order history), via LoginSheet at that call site.
+//
+// This component is kept as a passthrough (rather than removed) so the
+// layout doesn't need to change, and so a future page-level guard has an
+// obvious place to live.
+export default function AuthGuard({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

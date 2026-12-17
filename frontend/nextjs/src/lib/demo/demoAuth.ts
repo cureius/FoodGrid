@@ -34,24 +34,24 @@ export async function fetchDemoToken(role: DemoRole): Promise<string | null> {
 export function setDemoToken(role: DemoRole, token: string) {
   if (typeof window === "undefined") return;
   const key = STORAGE_KEYS[role];
-  localStorage.setItem(key, token);
+  sessionStorage.setItem(key, token);
   
   // Also set the "standard" keys if they match, effectively logging the user in
   if (role === 'admin') {
-      localStorage.setItem('fg_admin_access_token', token);
+      sessionStorage.setItem('fg_admin_access_token', token);
   } else if (role === 'customer') {
-      localStorage.setItem('fg_customer_token', token);
+      sessionStorage.setItem('fg_customer_token', token);
   } else {
-      localStorage.setItem('fg_access_token', token);
+      sessionStorage.setItem('fg_access_token', token);
   }
 }
 
 export function getDemoToken(role: DemoRole): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(STORAGE_KEYS[role]);
+  return sessionStorage.getItem(STORAGE_KEYS[role]);
 }
 
 export function clearDemoTokens() {
   if (typeof window === "undefined") return;
-  Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+  Object.values(STORAGE_KEYS).forEach(key => sessionStorage.removeItem(key));
 }

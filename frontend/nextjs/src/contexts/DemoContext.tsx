@@ -40,13 +40,13 @@ export function useDemo(): DemoContextType {
 const DEMO_OUTLET_ID = 'demo-outlet-1';
 
 function injectStaffToken(token: string) {
-  localStorage.setItem('fg_staff_access_token', token);
-  localStorage.setItem('fg_client_admin_selected_outlet_id', DEMO_OUTLET_ID);
+  sessionStorage.setItem('fg_staff_access_token', token);
+  sessionStorage.setItem('fg_client_admin_selected_outlet_id', DEMO_OUTLET_ID);
 }
 
 function injectAdminToken(token: string) {
-  localStorage.setItem('fg_client_admin_access_token', token);
-  localStorage.setItem('fg_client_admin_selected_outlet_id', DEMO_OUTLET_ID);
+  sessionStorage.setItem('fg_client_admin_access_token', token);
+  sessionStorage.setItem('fg_client_admin_selected_outlet_id', DEMO_OUTLET_ID);
 }
 
 function injectCustomerToken(token: string) {
@@ -64,8 +64,9 @@ function injectCustomerToken(token: string) {
     },
     version: 0,
   };
-  localStorage.setItem('foodgrid-customer-auth', JSON.stringify(zustandState));
-  document.cookie = `fg_customer_token=${token}; path=/; max-age=86400; SameSite=Lax`;
+  // No cookie here on purpose: cookies are shared by every tab on this origin
+  // and can't be scoped per tab, so the demo token lives only in sessionStorage.
+  sessionStorage.setItem('foodgrid-customer-auth', JSON.stringify(zustandState));
 }
 
 function showDemoBlockedToast(message: string) {

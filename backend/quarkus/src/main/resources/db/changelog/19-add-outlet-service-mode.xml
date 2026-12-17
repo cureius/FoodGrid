@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+  <!-- Additive: one new column with a default, existing rows become CAFE (the hybrid counter + tables flow). -->
+  <changeSet id="19-add-outlet-service-mode" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="outlets" columnName="service_mode"/>
+      </not>
+    </preConditions>
+    <addColumn tableName="outlets">
+      <column name="service_mode" type="VARCHAR(20)" defaultValue="CAFE">
+        <constraints nullable="false"/>
+      </column>
+    </addColumn>
+  </changeSet>
+</databaseChangeLog>

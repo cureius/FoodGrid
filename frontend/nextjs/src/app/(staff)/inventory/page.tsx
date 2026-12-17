@@ -3,5 +3,5 @@
 import InventoryPage from '@/components/pos/InventoryPage';
 
 export default function Page() {
-  return <InventoryPage />;
+  return <InventoryPage loginPath="/staff-login" />;
 }

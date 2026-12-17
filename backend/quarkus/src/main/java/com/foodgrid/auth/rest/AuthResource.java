@@ -49,4 +49,22 @@ public class AuthResource {
   public LoginResponse verifyPinOtp(@Valid PinOtpVerifyRequest request) {
     return authService.verifyPinOtp(request);
   }
+
+  @POST
+  @Path("/pin/forgot")
+  public ForgotPinResponse forgotPin(@Valid ForgotPinRequest request) {
+    return authService.forgotPin(request);
+  }
+
+  @POST
+  @Path("/pin/forgot/resend")
+  public ForgotPinResponse resendForgotPin(@Valid ResendForgotPinRequest request) {
+    return authService.resendForgotPin(request);
+  }
+
+  @POST
+  @Path("/pin/reset")
+  public ResetPinResponse resetPin(@Valid ResetPinRequest request) {
+    return authService.resetPin(request);
+  }
 }

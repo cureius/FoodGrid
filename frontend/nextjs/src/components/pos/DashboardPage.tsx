@@ -130,13 +130,14 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(getCurrentTime());
-  const { selectedOutletId, selectedOutlet } = useOutlet();
+  const { selectedOutletId, selectedOutlet, outlets, loading: outletsLoading } = useOutlet();
+  const noOutlets = !outletsLoading && outlets.length === 0;
 
   // Auth check
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const token = localStorage.getItem(tokenKey);
+    const token = sessionStorage.getItem(tokenKey);
     if (!token) {
       router.push(loginPath);
     }
@@ -152,7 +153,13 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
 
   // Fetch data when outletId is available
   useEffect(() => {
-    if (!selectedOutletId) return;
+    if (!selectedOutletId) {
+      if (noOutlets) {
+        setError("No outlet is available for this account. Please log in again or contact your administrator.");
+        setLoading(false);
+      }
+      return;
+    }
 
     async function fetchData() {
       try {
@@ -177,7 +184,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
       }
     }
     fetchData();
-  }, [selectedOutletId]);
+  }, [selectedOutletId, noOutlets]);
 
   // Computed statistics
   const stats = useMemo(() => {
@@ -304,13 +311,13 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
   }
 
   return (
-    <div style={{ 
+    <div className="dash-root" style={{ 
       padding: "24px 32px", 
       background: "var(--bg-secondary)",
       minHeight: "calc(100vh - 72px)"
     }}>
       {/* Header Section */}
-      <div style={{ 
+      <div className="dash-header" style={{ 
         display: "flex", 
         justifyContent: "space-between", 
         alignItems: "flex-start", 
@@ -335,8 +342,8 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
           </p>
         </div>
         
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div style={{ textAlign: "right" }}>
+        <div className="dash-header-actions" style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div className="dash-clock" style={{ textAlign: "right" }}>
             <div style={{
               fontSize: 28,
               fontWeight: 800,
@@ -402,7 +409,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
       )}
 
       {/* Stats Grid */}
-      <div style={{
+      <div className="dash-stats" style={{
         display: "grid",
         gridTemplateColumns: "repeat(4, 1fr)",
         gap: 20,
@@ -411,11 +418,12 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
         {statCards.map((stat, index) => (
           <div
             key={index}
+            className="dash-stat"
             style={{
-              background: "white",
+              background: "var(--bg-surface)",
               borderRadius: 20,
               padding: "24px",
-              border: "1px solid rgba(0,0,0,0.06)",
+              border: "1px solid var(--border-light)",
               boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
               display: "flex",
               flexDirection: "column",
@@ -432,12 +440,12 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
               e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.08)";
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="dash-stat-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
                 <div style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 600, marginBottom: 6 }}>
                   {stat.label}
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 800, color: "var(--text-primary)" }}>
+                <div className="dash-stat-value" style={{ fontSize: 32, fontWeight: 800, color: "var(--text-primary)" }}>
                   {stat.value}
                 </div>
               </div>
@@ -458,18 +466,18 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
       </div>
 
       {/* Main Content Grid */}
-      <div style={{
+      <div className="dash-main" style={{
         display: "grid",
         gridTemplateColumns: "2fr 1fr",
         gap: 24,
       }}>
         {/* Left Column - Orders */}
-        <div style={{ display: "flex", flexDirection: "row", gap: 24 }}>
+        <div className="dash-orders" style={{ display: "flex", flexDirection: "row", gap: 24 }}>
           {/* In Progress Orders */}
           <div style={{
-            background: "white",
+            background: "var(--bg-surface)",
             borderRadius: 20,
-            border: "1px solid rgba(0,0,0,0.06)",
+            border: "1px solid var(--border-light)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
             width: "50%",
           }}>
@@ -505,7 +513,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                   padding: "8px 14px",
                   borderRadius: 10,
                   border: "1px solid var(--component-border)",
-                  background: "white",
+                  background: "var(--bg-surface)",
                   fontSize: 13,
                   fontWeight: 600,
                   color: "var(--text-secondary)",
@@ -517,7 +525,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                   e.currentTarget.style.borderColor = "var(--component-border-hover)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "white";
+                  e.currentTarget.style.background = "var(--bg-surface)";
                   e.currentTarget.style.borderColor = "var(--component-border)";
                 }}
                 >
@@ -526,7 +534,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
               </Link>
             </div>
             
-            <div style={{ padding: 16, maxHeight: 400, overflowY: "auto" }}>
+            <div className="dash-list" style={{ padding: 16, maxHeight: 400, overflowY: "auto" }}>
               {inProgressOrders.length === 0 ? (
                 <div style={{ 
                   textAlign: "center", 
@@ -549,7 +557,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                           padding: 16,
                           borderRadius: 14,
                           border: "1px solid var(--component-border)",
-                          background: "#fafafa",
+                          background: "var(--bg-tertiary)",
                           transition: "all 0.2s ease",
                           cursor: "pointer",
                         }}
@@ -626,9 +634,9 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
 
           {/* Waiting for Payment */}
           <div style={{
-            background: "white",
+            background: "var(--bg-surface)",
             borderRadius: 20,
-            border: "1px solid rgba(0,0,0,0.06)",
+            border: "1px solid var(--border-light)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
             width: "50%",
           }}>
@@ -664,7 +672,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                   padding: "8px 14px",
                   borderRadius: 10,
                   border: "1px solid var(--component-border)",
-                  background: "white",
+                  background: "var(--bg-surface)",
                   fontSize: 13,
                   fontWeight: 600,
                   color: "var(--text-secondary)",
@@ -676,7 +684,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                   e.currentTarget.style.borderColor = "var(--component-border-hover)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "white";
+                  e.currentTarget.style.background = "var(--bg-surface)";
                   e.currentTarget.style.borderColor = "var(--component-border)";
                 }}
                 >
@@ -685,7 +693,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
               </Link>
             </div>
             
-            <div style={{ padding: 16, maxHeight: 400, overflowY: "auto" }}>
+            <div className="dash-list" style={{ padding: 16, maxHeight: 400, overflowY: "auto" }}>
               {waitingPaymentOrders.length === 0 ? (
                 <div style={{ 
                   textAlign: "center", 
@@ -757,7 +765,9 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                           <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
                             {formatOrderTime(order.createdAt)}
                           </div>
-                          <button style={{
+                          <button
+                            onClick={() => router.push(`/orders/new?orderId=${order.id}&step=4`)}
+                            style={{
                             padding: "8px 16px",
                             borderRadius: 10,
                             background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)",
@@ -787,9 +797,9 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           {/* Available Tables */}
           <div style={{
-            background: "white",
+            background: "var(--bg-surface)",
             borderRadius: 20,
-            border: "1px solid rgba(0,0,0,0.06)",
+            border: "1px solid var(--border-light)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
             overflow: "hidden",
             flex: 1,
@@ -822,7 +832,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
               </div>
             </div>
             
-            <div style={{ padding: 16, maxHeight: 320, overflowY: "auto" }}>
+            <div className="dash-list" style={{ padding: 16, maxHeight: 320, overflowY: "auto" }}>
               {availableTables.length === 0 ? (
                 <div style={{ 
                   textAlign: "center", 
@@ -853,7 +863,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = "var(--component-border)";
-                        e.currentTarget.style.background = "#fafafa";
+                        e.currentTarget.style.background = "var(--component-bg)";
                       }}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -894,9 +904,9 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
 
           {/* Out of Stock Items */}
           <div style={{
-            background: "white",
+            background: "var(--bg-surface)",
             borderRadius: 20,
-            border: "1px solid rgba(0,0,0,0.06)",
+            border: "1px solid var(--border-light)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
             overflow: "hidden",
             flex: 1,
@@ -929,7 +939,7 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
               </div>
             </div>
             
-            <div style={{ padding: 16, maxHeight: 320, overflowY: "auto" }}>
+            <div className="dash-list" style={{ padding: 16, maxHeight: 320, overflowY: "auto" }}>
               {outOfStockItems.length === 0 ? (
                 <div style={{ 
                   textAlign: "center", 
@@ -1012,20 +1022,77 @@ export default function DashboardPage({ loginPath = "/client-admin/login" }: { l
         }
         
         @media (max-width: 1280px) {
-          .stats-grid {
-            grid-template-columns: repeat(2, 1fr) !important;
+          .dash-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
           }
         }
-        
+
         @media (max-width: 1024px) {
-          .main-grid {
-            grid-template-columns: 1fr !important;
+          .dash-main {
+            grid-template-columns: minmax(0, 1fr) !important;
           }
         }
-        
+
+        @media (max-width: 768px) {
+          .dash-orders {
+            flex-direction: column !important;
+            gap: 16px !important;
+            min-width: 0;
+          }
+          .dash-orders > div {
+            width: auto !important;
+          }
+          .dash-main {
+            gap: 16px !important;
+          }
+          /* avoid scroll areas nested inside the page scroll on touch */
+          .dash-list {
+            max-height: none !important;
+            padding: 12px !important;
+          }
+        }
+
         @media (max-width: 640px) {
-          .stats-grid {
-            grid-template-columns: 1fr !important;
+          .dash-root {
+            padding: 20px 16px calc(24px + env(safe-area-inset-bottom)) !important;
+          }
+          .dash-header {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 16px !important;
+            margin-bottom: 20px !important;
+          }
+          .dash-header h1 {
+            font-size: 24px !important;
+          }
+          .dash-header-actions {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 14px !important;
+          }
+          .dash-clock {
+            text-align: left !important;
+          }
+          .dash-header-actions button {
+            width: 100%;
+            justify-content: center;
+          }
+          .dash-stats {
+            gap: 12px !important;
+            margin-bottom: 20px !important;
+          }
+          .dash-stat {
+            padding: 14px !important;
+            border-radius: 16px !important;
+            min-width: 0;
+          }
+          .dash-stat-body {
+            flex-direction: column-reverse;
+            gap: 10px;
+          }
+          .dash-stat-value {
+            font-size: 22px !important;
+            overflow-wrap: anywhere;
           }
         }
       `}</style>

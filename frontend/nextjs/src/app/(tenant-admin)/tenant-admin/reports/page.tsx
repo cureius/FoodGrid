@@ -19,15 +19,15 @@ export default function ReportsPage() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
         {reports.map((report, i) => (
-          <div key={i} style={{ background: 'white', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)', display: 'flex', gap: '20px' }}>
-             <div style={{ padding: '16px', borderRadius: '12px', background: `${report.color}1A`, alignSelf: 'flex-start' }}>
+          <div key={i} style={{ background: 'var(--bg-card)', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)', display: 'flex', gap: '20px' }}>
+             <div style={{ padding: '16px', borderRadius: '12px', background: `color-mix(in srgb, ${report.color} 10%, transparent)`, alignSelf: 'flex-start' }}>
                 <report.icon size={28} color={report.color} />
              </div>
              <div style={{ flex: 1 }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '8px' }}>{report.title}</h3>
                 <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '20px' }}>{report.desc}</p>
                 <div style={{ display: 'flex', gap: '12px' }}>
-                   <button style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid var(--border-light)', background: 'white', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px' }}>
+                   <button style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid var(--border-light)', background: 'var(--bg-card)', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px' }}>
                       <Calendar size={16} /> Select Date
                    </button>
                    <button style={{ flex: 1, padding: '10px', borderRadius: '8px', border: 'none', background: 'var(--primary)', color: 'white', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px' }}>

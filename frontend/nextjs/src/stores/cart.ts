@@ -1,6 +1,6 @@
 /**
  * Cart Store using Zustand
- * Manages cart state with localStorage persistence
+ * Manages cart state with sessionStorage persistence
  */
 
 import { create } from 'zustand';
@@ -236,7 +236,7 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'foodgrid-cart',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({
         outletId: state.outletId,
         items: state.items,

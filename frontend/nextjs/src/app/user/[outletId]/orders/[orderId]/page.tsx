@@ -1,22 +1,56 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getOrder, getOrderStatusInfo, formatPrice, getPaymentStatus } from '@/lib/api/customer';
-import { ChevronLeft, Phone, CheckCircle2, Circle, MessageSquare, Clock, MapPin, ReceiptText } from 'lucide-react';
+import { ChevronLeft, Phone, CheckCircle2, Circle, MessageSquare, Clock, MapPin, ReceiptText, ArrowRight } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { useCustomer } from '@/contexts/CustomerContext';
+import LoginSheet from '@/components/user/auth/LoginSheet';
 
 export default function OrderDetailsPage() {
   const router = useRouter();
   const params = useParams();
   const orderId = params?.orderId as string;
   const outletId = params?.outletId as string;
+  const { isAuthenticated } = useCustomer();
+  const [showLogin, setShowLogin] = useState(false);
 
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => getOrder(orderId as string),
-    refetchInterval: 10000, 
+    refetchInterval: 10000,
+    enabled: isAuthenticated,
+    retry: false,
   });
+
+  // This order's tracking is tied to a customer identity; a logged-out
+  // visitor (e.g. following a shared link, or whose session expired) has
+  // no way to fetch it, so ask them to sign in instead of hitting (and
+  // failing) the authenticated endpoint.
+  if (!isAuthenticated) {
+    return (
+      <div className="error-state-page">
+        <button onClick={() => router.push(`/user/${outletId}/orders`)} className="back-link">
+          <ChevronLeft size={20} /> Back
+        </button>
+        <h2>Sign in to view this order</h2>
+        <p>Log in with your mobile number to track this order.</p>
+        <button onClick={() => setShowLogin(true)} className="signin-btn">
+          Sign In <ArrowRight size={18} />
+        </button>
+        <LoginSheet isOpen={showLogin} onClose={() => setShowLogin(false)} />
+        <style jsx>{`
+          .error-state-page { min-height: 100vh; background: var(--bg-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; gap: 12px; }
+          .back-link { position: absolute; top: 16px; left: 16px; display: flex; align-items: center; color: var(--text-main); font-weight: 700; }
+          h2 { font-size: 20px; font-weight: 800; color: var(--text-main); }
+          p { color: var(--text-muted); font-weight: 500; max-width: 260px; margin-bottom: 12px; }
+          .signin-btn { height: 52px; padding: 0 32px; background: var(--primary); color: white; border-radius: 16px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        `}</style>
+      </div>
+    );
+  }
 
   const { data: payStatus } = useQuery({
     queryKey: ['payment-status', orderId],

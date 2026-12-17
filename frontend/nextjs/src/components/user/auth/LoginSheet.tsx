@@ -50,8 +50,8 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
     }
   };
 
-  const handleVerifyOtp = async () => {
-    const fullOtp = otp.join('');
+  const handleVerifyOtp = async (otpOverride?: string) => {
+    const fullOtp = otpOverride ?? otp.join('');
     if (fullOtp.length !== 6) return;
 
     try {
@@ -72,23 +72,44 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
 
   const handleOtpChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
-    
+
+    const digit = value.slice(-1);
     const newOtp = [...otp];
-    newOtp[index] = value.slice(-1);
+    newOtp[index] = digit;
     setOtp(newOtp);
 
     if (value && index < 5) {
       otpRefs.current[index + 1]?.focus();
     }
-    
-    if (index === 5 && value) {
-        setTimeout(() => handleVerifyOtp(), 100);
+
+    if (index === 5 && digit) {
+      setTimeout(() => handleVerifyOtp(newOtp.join('')), 100);
     }
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  // SMS/clipboard autofill and manual paste deliver the whole code at once
+  // (often as near-simultaneous per-box events), rather than one digit per
+  // keystroke, so it needs its own handler instead of relying on onChange.
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+
+    const newOtp = [...otp];
+    for (let i = 0; i < 6; i++) newOtp[i] = pasted[i] || '';
+    setOtp(newOtp);
+
+    const nextIndex = Math.min(pasted.length, 5);
+    otpRefs.current[nextIndex]?.focus();
+
+    if (pasted.length === 6) {
+      setTimeout(() => handleVerifyOtp(pasted), 100);
     }
   };
 
@@ -189,6 +210,7 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
                         value={digit}
                         onChange={(e) => handleOtpChange(i, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(i, e)}
+                        onPaste={handleOtpPaste}
                         className="otp-cell"
                       />
                     ))}
@@ -220,19 +242,19 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
         .sheet-content { padding: 32px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
         
         .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
-        .header-btn { padding: 8px; margin: -8px; color: var(--navy); }
+        .header-btn { padding: 8px; margin: -8px; color: var(--text-primary); }
         .header-spacer { width: 40px; }
         
         .step-box { display: flex; flex-direction: column; gap: 32px; }
         .text-group { display: flex; flex-direction: column; gap: 8px; }
-        .title { font-size: 28px; font-weight: 800; color: var(--navy); letter-spacing: -0.5px; }
+        .title { font-size: 28px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
         .subtitle { color: var(--text-muted); font-weight: 600; font-size: 15px; line-height: 1.5; }
         
         .form-group { display: flex; flex-direction: column; gap: 16px; }
         .input-wrap { position: relative; display: flex; align-items: center; }
-        .prefix { position: absolute; left: 16px; border-right: 1px solid var(--border-light); padding-right: 12px; font-weight: 800; color: var(--navy); }
+        .prefix { position: absolute; left: 16px; border-right: 1px solid var(--border-light); padding-right: 12px; font-weight: 800; color: var(--text-primary); }
         .tel-input { width: 100%; height: 56px; background: var(--bg-muted); border: 2px solid transparent; border-radius: 16px; padding: 0 16px 0 64px; font-size: 18px; font-weight: 800; outline: none; transition: var(--transition-fast); }
-        .tel-input:focus { border-color: rgba(75, 112, 245, 0.2); background: white; }
+        .tel-input:focus { border-color: rgba(75, 112, 245, 0.2); background: var(--bg-surface); }
         
         .submit-btn { width: 100%; height: 56px; background: var(--primary); color: white; border-radius: 16px; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 8px 24px rgba(75, 112, 245, 0.25); transition: var(--transition-fast); }
         .submit-btn:disabled { opacity: 0.5; }
@@ -243,7 +265,7 @@ export default function LoginSheet({ isOpen, onClose, onSuccess }: LoginSheetPro
         
         .otp-row { display: flex; justify-content: space-between; gap: 8px; }
         .otp-cell { width: 48px; height: 56px; text-align: center; background: var(--bg-muted); border: 2px solid transparent; border-radius: 12px; font-size: 20px; font-weight: 800; outline: none; transition: var(--transition-fast); }
-        .otp-cell:focus { border-color: var(--primary); background: white; }
+        .otp-cell:focus { border-color: var(--primary); background: var(--bg-surface); }
         
         .resend-box { text-align: center; }
         .timer-text { font-size: 14px; color: var(--text-light); }

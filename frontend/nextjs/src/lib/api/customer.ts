@@ -24,6 +24,18 @@ export function getImageUrl(imagePath: string | null | undefined): string | null
   return `${API_BASE}/${imagePath}`;
 }
 
+/**
+ * The backend never sends a `primaryImageUrl` field on a menu item, only
+ * `images`; derive it client-side (the image marked isPrimary, else the
+ * first by sortOrder, else null).
+ */
+export function getPrimaryImage(item: Pick<MenuItem, 'images'>): string | null {
+  if (!item.images || item.images.length === 0) return null;
+  const sorted = [...item.images].sort((a, b) => a.sortOrder - b.sortOrder);
+  const primary = sorted.find((img) => img.isPrimary);
+  return getImageUrl((primary ?? sorted[0]).imageUrl);
+}
+
 // ─────────────────────────────────────────────────────────────
 // Type Definitions
 // ─────────────────────────────────────────────────────────────
@@ -79,7 +91,6 @@ export interface MenuItem {
   basePrice: number;
   status: 'ACTIVE' | 'INACTIVE';
   images: MenuItemImage[];
-  primaryImageUrl: string | null;
   isBestseller?: boolean;
   isPopular?: boolean;
   isAvailable?: boolean;

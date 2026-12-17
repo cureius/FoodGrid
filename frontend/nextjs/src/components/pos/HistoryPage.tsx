@@ -93,7 +93,7 @@ export default function HistoryPage({ loginPath = "/client-admin/login" }: { log
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const token = localStorage.getItem(tokenKey);
+    const token = sessionStorage.getItem(tokenKey);
     if (!token) {
       router.push(loginPath);
     }
@@ -371,9 +371,9 @@ export default function HistoryPage({ loginPath = "/client-admin/login" }: { log
         <div className="history-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(400px, 1fr)", gap: 24, flex: 1, minHeight: 0 }}>
           <div style={{
             borderRadius: 20,
-            border: "1px solid rgba(0,0,0,0.08)",
-            background: "white",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+            border: "1px solid var(--border-light)",
+            background: "var(--bg-surface)",
+            boxShadow: "var(--shadow-sm)",
             display: "flex",
             flexDirection: "column",
             minHeight: 0,
@@ -413,14 +413,14 @@ export default function HistoryPage({ loginPath = "/client-admin/login" }: { log
                         gap: 8,
                         padding: "10px 16px",
                         borderRadius: 12,
-                        border: `1px solid ${isActive ? colors.border : "rgba(0,0,0,0.08)"}`,
-                        background: isActive ? colors.bg : "white",
+                        border: `1px solid ${isActive ? colors.border : "var(--border-light)"}`,
+                        background: isActive ? colors.bg : "var(--bg-surface)",
                         color: isActive ? colors.color : "var(--text-secondary)",
                         fontSize: 13,
                         fontWeight: 700,
                         cursor: "pointer",
                         transition: "all 0.2s ease",
-                        boxShadow: isActive ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
+                        boxShadow: isActive ? "var(--shadow-sm)" : "none",
                       }}
                       onMouseEnter={(e) => {
                         if (!isActive) {
@@ -430,7 +430,7 @@ export default function HistoryPage({ loginPath = "/client-admin/login" }: { log
                       }}
                       onMouseLeave={(e) => {
                         if (!isActive) {
-                          e.currentTarget.style.background = "white";
+                          e.currentTarget.style.background = "var(--bg-surface)";
                           e.currentTarget.style.transform = "translateY(0)";
                         }
                       }}
@@ -524,9 +524,9 @@ export default function HistoryPage({ loginPath = "/client-admin/login" }: { log
 
           <div style={{
             borderRadius: 20,
-            border: "1px solid rgba(0,0,0,0.08)",
-            background: "white",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+            border: "1px solid var(--border-light)",
+            background: "var(--bg-surface)",
+            boxShadow: "var(--shadow-sm)",
             display: "flex",
             flexDirection: "column",
             minHeight: 0,

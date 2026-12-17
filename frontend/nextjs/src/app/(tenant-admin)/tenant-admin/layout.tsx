@@ -14,7 +14,7 @@ export default function TenantAdminRootLayout({
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('fg_tenant_admin_access_token');
+    const token = sessionStorage.getItem('fg_tenant_admin_access_token');
     if (!token) {
       // No token, redirect to login
       window.location.href = '/tenant-admin-login';
@@ -24,8 +24,8 @@ export default function TenantAdminRootLayout({
     // Check if user has TENANT_ADMIN role
     if (!isTenantAdminToken(token)) {
       // Clear invalid tokens
-      localStorage.removeItem('fg_tenant_admin_access_token');
-      localStorage.removeItem('fg_tenant_admin_refresh_token');
+      sessionStorage.removeItem('fg_tenant_admin_access_token');
+      sessionStorage.removeItem('fg_tenant_admin_refresh_token');
       // Always redirect to tenant-admin login - let user login with correct credentials
       window.location.href = '/tenant-admin-login';
       return;

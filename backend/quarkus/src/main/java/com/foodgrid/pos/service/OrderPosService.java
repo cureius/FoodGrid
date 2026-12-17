@@ -42,6 +42,7 @@ public class OrderPosService {
   @Inject PaymentRepository paymentRepository;
   @Inject DiningTableRepository tableRepository;
   @Inject IngredientService ingredientService;
+  @Inject OrderTypePricingService orderTypePricing;
   @Inject SecurityIdentity identity;
   @Inject TenantGuards guards;
   @Inject IdempotencyService idempotency;
@@ -69,6 +70,18 @@ public class OrderPosService {
     o.employeeId = isAdminAccess ? "admin" : employeeId();
     o.customerId = null; // POS orders don't have customerId
     o.tableId = (req.tableId() == null || req.tableId().isBlank()) ? null : req.tableId();
+    if (o.tableId != null) {
+      final DiningTable table = tableRepository.findByIdAndOutlet(o.tableId, outletId)
+        .orElseThrow(() -> ValidationException.invalidInput("Table does not belong to this outlet"));
+      if (table.status != DiningTable.Status.ACTIVE) {
+        throw ValidationException.invalidInput("Table is not active");
+      }
+      final boolean busy = orderRepository.list("outletId = ?1 and tableId = ?2", outletId, o.tableId)
+        .stream().anyMatch(x -> isActiveStatus(x.status));
+      if (busy) {
+        throw ValidationException.invalidInput("Table already has a running order");
+      }
+    }
     o.orderType = parseOrderType(req.orderType());
     o.status = Order.Status.OPEN;
     o.subtotal = moneyZero();
@@ -101,19 +114,25 @@ public class OrderPosService {
       throw BusinessException.menuItemInactive(req.itemId());
     }
 
+    if (!orderTypePricing.isAvailable(mi, o.orderType)) {
+      throw ValidationException.invalidInput(mi.name + " is not available for " + o.orderType.name());
+    }
+    final BigDecimal unitPrice = orderTypePricing.priceFor(mi, o.orderType);
+
     final OrderItem oi = new OrderItem();
     oi.id = Ids.uuid();
     oi.orderId = o.id;
     oi.itemId = mi.id;
     oi.itemName = mi.name;
     oi.qty = req.qty();
-    oi.unitPrice = mi.basePrice;
-    oi.lineTotal = money(req.qty().multiply(mi.basePrice));
+    oi.unitPrice = unitPrice;
+    oi.lineTotal = money(req.qty().multiply(unitPrice));
     oi.status = OrderItem.Status.OPEN;
     oi.createdAt = Instant.now();
 
     orderItemRepository.persist(oi);
 
+    clearDiscountOnItemChange(o);
     recomputeTotals(o);
 
     return get(orderId);
@@ -135,6 +154,7 @@ public class OrderPosService {
     oi.status = OrderItem.Status.CANCELLED;
     orderItemRepository.persist(oi);
 
+    clearDiscountOnItemChange(o);
     recomputeTotals(o);
 
     return get(orderId);
@@ -207,11 +227,20 @@ public class OrderPosService {
     }
   }
 
+  /** Dine-in always goes through the kitchen first; so does every order type at an outlet with KOT enabled. */
+  private boolean usesKitchenFlow(final Order o) {
+    if (o.orderType == Order.OrderType.DINE_IN) return true;
+    return outletRepository.findByIdOptional(o.outletId).map(x -> x.kotEnabled).orElse(false);
+  }
+
   private void deductIngredientsFromStock(final Order order) {
     final List<OrderItem> orderItems = orderItemRepository.listByOrder(order.id);
     for (final OrderItem orderItem : orderItems) {
       if (orderItem.status == OrderItem.Status.OPEN) {
         deductItemIngredients(order.outletId, order.id, orderItem);
+        // Mark as served so a later per-item or whole-order serve cannot deduct the same stock again.
+        orderItem.status = OrderItem.Status.SERVED;
+        orderItemRepository.persist(orderItem);
       }
     }
   }
@@ -263,20 +292,19 @@ public class OrderPosService {
     appLogger.info(LOG, "Billing order %s", orderId);
     final Order o = getOrderForOutlet(orderId);
 
-    // TAKEAWAY: OPEN -> BILLED
-    // DINE_IN: SERVED -> BILLED
-    if (o.orderType == Order.OrderType.TAKEAWAY || o.orderType == Order.OrderType.DELIVERY) {
+    // Kitchen flow (dine-in, or any order at an outlet with KOT enabled): OPEN / KOT_SENT / SERVED -> BILLED
+    // Counter flow (takeaway/delivery at an outlet without KOT): OPEN -> BILLED
+    if (!usesKitchenFlow(o)) {
       if (o.status != Order.Status.OPEN) {
         throw BusinessException.invalidOrderTransition(o.status.name(), "BILLED", "Takeaway order can only be billed from OPEN state");
       }
-    } else if (o.orderType == Order.OrderType.DINE_IN) {
-      if (o.status != Order.Status.SERVED && o.status != Order.Status.OPEN && o.status != Order.Status.KOT_SENT) {
-        // We allow from OPEN/KOT_SENT too for flexibility but preferred is SERVED
-        // Actually user said specifically SERVED -> BILLED
-        if (o.status != Order.Status.SERVED) {
-          throw BusinessException.invalidOrderTransition(o.status.name(), "BILLED", "Dine-in order must be SERVED before billing");
-        }
-      }
+    } else if (o.status != Order.Status.OPEN && o.status != Order.Status.KOT_SENT && o.status != Order.Status.SERVED) {
+      throw BusinessException.invalidOrderTransition(o.status.name(), "BILLED", "Order must be OPEN, KOT_SENT or SERVED before billing");
+    }
+
+    // Billed straight from OPEN/KOT_SENT never passes through SERVED, so deduct stock here.
+    if (usesKitchenFlow(o) && o.status != Order.Status.SERVED) {
+      deductIngredientsFromStock(o);
     }
 
     recomputeTotals(o);
@@ -298,67 +326,55 @@ public class OrderPosService {
     final Order o = getOrderForOutlet(orderId);
     statusVal = statusVal.trim().toUpperCase();
 
+    final Order.Status newStatus;
     try {
-      final Order.Status newStatus = Order.Status.valueOf(statusVal);
+      newStatus = Order.Status.valueOf(statusVal);
+    } catch (final IllegalArgumentException e) {
+      throw ValidationException.invalidStatus(statusVal, "KOT_SENT, SERVED, CANCELLED");
+    }
 
-      // Enforce Lifecycle transitions via updateStatus too
-      if (newStatus == Order.Status.CANCELLED) {
-        validateCancellation(o);
-      }
-
-      if (newStatus == Order.Status.KOT_SENT) {
-        // TAKEAWAY: PAID -> KOT_SENT
-        // DINE_IN: OPEN -> KOT_SENT
-        if (o.orderType == Order.OrderType.DINE_IN) {
-          if (o.status != Order.Status.OPEN) {
-            throw BusinessException.invalidOrderTransition(o.status.name(), "KOT_SENT", "Dine-in KOT can only be sent from OPEN state");
-          }
-        } else {
-          if (o.status != Order.Status.PAID) {
-            throw BusinessException.invalidOrderTransition(o.status.name(), "KOT_SENT", "Takeaway KOT can only be sent after payment (PAID)");
-          }
+    // Only kitchen/cancel transitions go through this endpoint. Billing and payment have their own
+    // endpoints (bill, payments), so BILLED / PAID / OPEN can never be set directly.
+    switch (newStatus) {
+      case KOT_SENT -> {
+        // Kitchen flow (dine-in, or KOT-enabled outlet): OPEN -> KOT_SENT.
+        // Counter takeaway/delivery: PAID -> KOT_SENT. (Takeaway already PAID before KOT was enabled keeps working.)
+        final boolean fromOpen = usesKitchenFlow(o) && o.status == Order.Status.OPEN;
+        final boolean fromPaid = o.orderType != Order.OrderType.DINE_IN && o.status == Order.Status.PAID;
+        if (!fromOpen && !fromPaid) {
+          throw BusinessException.invalidOrderTransition(o.status.name(), "KOT_SENT",
+            usesKitchenFlow(o) ? "KOT can only be sent from OPEN state" : "Takeaway KOT can only be sent after payment (PAID)");
         }
       }
-
-      // Basic transitions validation
-      if (newStatus == Order.Status.SERVED && o.status != Order.Status.SERVED) {
+      case SERVED -> {
+        if (o.status != Order.Status.KOT_SENT) {
+          throw BusinessException.invalidOrderTransition(o.status.name(), "SERVED", "Order must be in KOT_SENT state first");
+        }
         deductIngredientsFromStock(o);
       }
-
-      o.status = newStatus;
-      o.updatedAt = Instant.now();
-      orderRepository.persist(o);
-
-      integrationService.updateExternalStatus(o, newStatus);
-
-      audit.record("ORDER_STATUS_UPDATED", o.outletId, "Order", o.id, "Status changed to " + statusVal);
-
-      return get(orderId);
-    } catch (final IllegalArgumentException e) {
-      throw ValidationException.invalidStatus(statusVal, "OPEN, KOT_SENT, SERVED, BILLED, PAID, CANCELLED");
+      case CANCELLED -> validateCancellation(o);
+      default -> throw BusinessException.invalidOrderTransition(
+        o.status.name(), newStatus.name(), "Use the bill, payment or void actions for this change");
     }
+
+    o.status = newStatus;
+    o.updatedAt = Instant.now();
+    orderRepository.persist(o);
+
+    integrationService.updateExternalStatus(o, newStatus);
+
+    audit.record("ORDER_STATUS_UPDATED", o.outletId, "Order", o.id, "Status changed to " + statusVal);
+
+    return get(orderId);
   }
 
   private void validateCancellation(final Order o) {
-    // TAKEAWAY: can be cancelled before billed
-    // DINE_IN: can be cancelled before kot sent
-    if (o.orderType == Order.OrderType.DINE_IN) {
-      if (o.status != Order.Status.OPEN) {
-        throw BusinessException.invalidOrderTransition(o.status.name(), "CANCELLED", "Dine-in order cannot be cancelled after KOT is sent");
-      }
-    } else {
-      if (o.status != Order.Status.OPEN && o.status != Order.Status.BILLED) {
-         // Since PAID comes after BILLED, if it's not OPEN or BILLED, it might be PAID or further
-         if (o.status != Order.Status.OPEN) {
-           throw BusinessException.invalidOrderTransition(o.status.name(), "CANCELLED", "Takeaway order cannot be cancelled after billing/payment");
-         }
-      }
-      // Explicit check for Takeaway flow: open -> billed -> paid
-      if (o.status != Order.Status.OPEN) {
-         throw BusinessException.invalidOrderTransition(o.status.name(), "CANCELLED", "Takeaway order can only be cancelled while in OPEN state");
-      }
+    // Plain cancel is only for orders nothing has happened to yet. Anything later is a void (reason required).
+    if (o.status != Order.Status.OPEN) {
+      throw BusinessException.invalidOrderTransition(o.status.name(), "CANCELLED", "Only OPEN orders can be cancelled; use void for later states");
     }
   }
+
   @Transactional
   public PaymentResponse pay(final String orderId, final PaymentCreateRequest req) {
     return payWithIdempotency(orderId, req, null);
@@ -369,14 +385,11 @@ public class OrderPosService {
     appLogger.info(LOG, "Processing payment for order %s, method=%s, amount=%s", orderId, req.method(), req.amount());
     final Order o = getOrderForOutlet(orderId);
 
-    if (o.status != Order.Status.BILLED && o.status != Order.Status.PAID) {
-      throw BusinessException.orderMustBeBilled();
-    }
-
     final String tenantId = guards.requireTenant();
     final String requestFingerprint = RequestHash.sha256Hex(orderId + ":" + req.method() + ":" + req.amount());
 
-    // Replay if already completed
+    // Replay if already completed (checked first so a retry of a successful payment still returns it).
+    // If anything below throws, the whole transaction rolls back, including the key reservation.
     final var replay = idempotency.checkOrReserve(tenantId, OP_PAY, idempotencyKey, requestFingerprint);
     if (replay.isPresent()) {
       final String paymentId = replay.get().resultRef();
@@ -384,6 +397,38 @@ public class OrderPosService {
         .orElseThrow(() -> ResourceNotFoundException.payment(paymentId));
       audit.record("PAYMENT_REPLAY", o.outletId, "Payment", existing.id, "orderId=" + o.id);
       return new PaymentResponse(existing.id, existing.orderId, existing.method.name(), existing.amount, existing.status.name());
+    }
+
+    if (o.status == Order.Status.PAID) {
+      throw BusinessException.invalidOrderTransition("PAID", "PAID", "Order is already paid");
+    }
+    if (o.status != Order.Status.BILLED) {
+      throw BusinessException.orderMustBeBilled();
+    }
+    if (req.amount() == null || req.amount().compareTo(BigDecimal.ZERO) <= 0) {
+      throw ValidationException.invalidInput("Payment amount must be greater than zero");
+    }
+    final List<Payment> captured = paymentRepository.listByOrder(o.id).stream()
+      .filter(x -> x.status == Payment.Status.CAPTURED)
+      .toList();
+    final BigDecimal alreadyPaid = captured.stream().map(x -> x.amount).reduce(moneyZero(), BigDecimal::add);
+    final BigDecimal due = money(o.grandTotal).subtract(alreadyPaid);
+
+    // Self-heal: the bill was already paid in full but the order never moved to PAID (older payment path).
+    // Close it now instead of rejecting, and do not take a second payment.
+    if (!captured.isEmpty() && due.signum() <= 0) {
+      final Payment last = captured.get(captured.size() - 1);
+      o.status = Order.Status.PAID;
+      o.updatedAt = Instant.now();
+      orderRepository.persist(o);
+      integrationService.updateExternalStatus(o, Order.Status.PAID);
+      audit.record("ORDER_SETTLED_ON_RETRY", o.outletId, "Order", o.id,
+        "Already fully paid (" + alreadyPaid + "); marked PAID without a new payment");
+      idempotency.markCompleted(tenantId, OP_PAY, idempotencyKey, requestFingerprint, last.id);
+      return new PaymentResponse(last.id, last.orderId, last.method.name(), last.amount, last.status.name());
+    }
+    if (money(req.amount()).compareTo(due) > 0) {
+      throw ValidationException.invalidInput("Amount exceeds the amount due (" + due + ")");
     }
 
     final Payment p = new Payment();
@@ -423,6 +468,16 @@ public class OrderPosService {
       .map(this::toResponse)
       .toList();
     return toResponse(o, items);
+  }
+
+  public List<OrderResponse> listActive(final String outletIdParam) {
+    final String outletId = (outletIdParam != null && !outletIdParam.isBlank()) ? outletIdParam : claimRequired("outletId");
+    guards.requireOutletInTenant(outletId);
+    return orderRepository.list("outletId = ?1 and status in ?2 order by createdAt desc", outletId,
+        List.of(Order.Status.OPEN, Order.Status.KOT_SENT, Order.Status.SERVED, Order.Status.BILLED))
+      .stream()
+      .map(o -> toResponse(o, orderItemRepository.listByOrder(o.id).stream().map(this::toResponse).toList()))
+      .toList();
   }
 
   public List<OrderResponse> listRecent(final Integer limit, final String outletIdParam) {
@@ -468,26 +523,213 @@ public class OrderPosService {
       .toList();
   }
 
+  /**
+   * Hard delete is only for orders that never went anywhere: OPEN or CANCELLED, with no payments.
+   * Everything else must be voided so the financial record is kept.
+   */
   @Transactional
   public void delete(final String orderId) {
     final Order o = getOrderForOutlet(orderId);
 
-    // Delete related order items first
-    final List<OrderItem> items = orderItemRepository.listByOrder(o.id);
-    for (final OrderItem item : items) {
+    final List<Payment> payments = paymentRepository.listByOrder(o.id);
+    if (!payments.isEmpty()) {
+      throw BusinessException.orderNotEditable(o.id, "Has payments, so it cannot be deleted");
+    }
+    if (o.status != Order.Status.OPEN && o.status != Order.Status.CANCELLED) {
+      throw BusinessException.orderNotEditable(o.id, "Already " + o.status.name() + "; only open or voided orders can be deleted. Void it first");
+    }
+
+    for (final OrderItem item : orderItemRepository.listByOrder(o.id)) {
       orderItemRepository.delete(item);
     }
-
-    // Delete related payments
-    final List<Payment> payments = paymentRepository.listByOrder(o.id);
-    for (final Payment payment : payments) {
-      paymentRepository.delete(payment);
-    }
-
-    // Delete the order
     orderRepository.delete(o);
 
     audit.record("ORDER_DELETED", o.outletId, "Order", o.id, "Order deleted");
+  }
+
+  /**
+   * Voids an order that is not paid: status becomes CANCELLED, items are cancelled, the reason is kept
+   * on the order and in the audit log. OPEN orders can be voided by any POS user; once the kitchen has
+   * the order (KOT_SENT and later) a manager or admin is required. Paid orders need a refund (not supported yet).
+   */
+  @Transactional
+  public OrderResponse voidOrder(final String orderId, final String reason) {
+    if (reason == null || reason.isBlank()) {
+      throw ValidationException.invalidInput("A reason is required to void an order");
+    }
+    final Order o = getOrderForOutlet(orderId);
+    if (o.status == Order.Status.CANCELLED) {
+      throw BusinessException.invalidOrderTransition("CANCELLED", "CANCELLED", "Order is already cancelled");
+    }
+    if (o.status == Order.Status.PAID) {
+      throw BusinessException.invalidOrderTransition("PAID", "CANCELLED", "Paid orders need a refund, not a void");
+    }
+    if (!paymentRepository.listByOrder(o.id).isEmpty()) {
+      throw BusinessException.invalidOrderTransition(o.status.name(), "CANCELLED", "Order has payments; refund it instead");
+    }
+    if (o.status != Order.Status.OPEN
+        && !(identity.hasRole("MANAGER") || identity.hasRole("ADMIN") || identity.hasRole("CLIENT_ADMIN") || identity.hasRole("TENANT_ADMIN"))) {
+      throw BusinessException.invalidOrderTransition(o.status.name(), "CANCELLED", "Only a manager or admin can void an order that is already with the kitchen");
+    }
+
+    for (final OrderItem oi : orderItemRepository.listByOrder(o.id)) {
+      if (oi.status == OrderItem.Status.OPEN) {
+        oi.status = OrderItem.Status.CANCELLED;
+        orderItemRepository.persist(oi);
+      }
+    }
+    final String previous = o.status.name();
+    o.status = Order.Status.CANCELLED;
+    final String note = "[VOID: " + reason.trim() + "]";
+    o.notes = ((o.notes == null ? "" : o.notes + " ") + note);
+    if (o.notes.length() > 500) o.notes = o.notes.substring(0, 500);
+    o.updatedAt = Instant.now();
+    orderRepository.persist(o);
+
+    integrationService.updateExternalStatus(o, Order.Status.CANCELLED);
+    audit.record("ORDER_VOIDED", o.outletId, "Order", o.id, "Voided from " + previous + ", reason: " + reason.trim());
+    return get(orderId);
+  }
+
+  /**
+   * Applies (replaces) a discount on an order that has not been billed yet.
+   * type = FLAT (amount in currency) or PERCENT (of subtotal). A reason is mandatory and audited.
+   * Pass value = 0 to remove the discount.
+   */
+  @Transactional
+  public OrderResponse applyDiscount(final String orderId, final String type, final BigDecimal value, final String reason) {
+    final Order o = getOrderForOutlet(orderId);
+    ensureCanEdit(o);
+    if (o.status == Order.Status.BILLED) {
+      throw BusinessException.orderNotEditable(o.id, "Order is already billed; discounts must be applied before billing");
+    }
+    if (value == null || value.compareTo(BigDecimal.ZERO) < 0) {
+      throw ValidationException.invalidInput("Discount value must be zero or positive");
+    }
+    final boolean removing = value.compareTo(BigDecimal.ZERO) == 0;
+    if (!removing && (reason == null || reason.isBlank())) {
+      throw ValidationException.invalidInput("A reason is required for a discount");
+    }
+
+    recomputeTotals(o);
+    final BigDecimal subtotal = o.subtotal == null ? moneyZero() : o.subtotal;
+    final BigDecimal amount;
+    if (removing) {
+      amount = moneyZero();
+    } else if ("PERCENT".equalsIgnoreCase(type)) {
+      if (value.compareTo(new BigDecimal("100")) > 0) {
+        throw ValidationException.invalidInput("Percentage cannot exceed 100");
+      }
+      amount = money(subtotal.multiply(value).divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP));
+    } else if ("FLAT".equalsIgnoreCase(type)) {
+      amount = money(value);
+    } else {
+      throw ValidationException.invalidStatus(String.valueOf(type), "FLAT, PERCENT");
+    }
+    if (amount.compareTo(subtotal) > 0) {
+      throw ValidationException.invalidInput("Discount cannot exceed the order subtotal");
+    }
+
+    o.discountTotal = amount;
+    o.grandTotal = money(o.subtotal.add(o.taxTotal == null ? moneyZero() : o.taxTotal).subtract(amount));
+    o.updatedAt = Instant.now();
+    orderRepository.persist(o);
+
+    audit.record("ORDER_DISCOUNT", o.outletId, "Order", o.id,
+      removing ? "Discount removed" : ("Discount " + amount + " (" + type + " " + value + ") reason: " + reason.trim()));
+    return get(orderId);
+  }
+
+  /**
+   * A discount is stored as an amount, so it goes stale when the items change (a 10% discount on 320 is
+   * not 32 on 140). Clear it and let staff re-apply it on the new total.
+   */
+  private void clearDiscountOnItemChange(final Order o) {
+    if (o.discountTotal != null && o.discountTotal.compareTo(BigDecimal.ZERO) > 0) {
+      o.discountTotal = moneyZero();
+      audit.record("ORDER_DISCOUNT_CLEARED", o.outletId, "Order", o.id, "Discount cleared because the items changed");
+    }
+  }
+
+  private static boolean isActiveStatus(final Order.Status s) {
+    return s == Order.Status.OPEN || s == Order.Status.KOT_SENT
+      || s == Order.Status.SERVED || s == Order.Status.BILLED;
+  }
+
+  /** Moves a running dine-in order to another (vacant, active) table of the same outlet. */
+  @Transactional
+  public OrderResponse transferTable(final String orderId, final String targetTableId) {
+    appLogger.info(LOG, "Transferring order %s to table %s", orderId, targetTableId);
+    final Order o = getOrderForOutlet(orderId);
+    ensureCanEdit(o);
+
+    if (targetTableId == null || targetTableId.isBlank()) {
+      throw ValidationException.missingField("tableId");
+    }
+    if (targetTableId.equals(o.tableId)) {
+      throw ValidationException.invalidInput("Order is already on this table");
+    }
+
+    final DiningTable target = tableRepository.findByIdAndOutlet(targetTableId, o.outletId)
+      .orElseThrow(() -> ResourceNotFoundException.generic("DiningTable", targetTableId));
+    if (target.status != DiningTable.Status.ACTIVE) {
+      throw ValidationException.invalidInput("Target table is not active");
+    }
+
+    final boolean occupied = orderRepository.list("outletId = ?1 and tableId = ?2", o.outletId, targetTableId)
+      .stream().anyMatch(x -> isActiveStatus(x.status));
+    if (occupied) {
+      throw ValidationException.invalidInput("Target table already has a running order");
+    }
+
+    final String fromTable = o.tableId;
+    o.tableId = targetTableId;
+    o.orderType = Order.OrderType.DINE_IN;
+    o.updatedAt = Instant.now();
+    orderRepository.persist(o);
+
+    audit.record("ORDER_TABLE_TRANSFERRED", o.outletId, "Order", o.id,
+      "Order moved from table " + fromTable + " to " + targetTableId);
+    return get(orderId);
+  }
+
+  /** Merges the source order (another running table) into the target order; the source order is cancelled. */
+  @Transactional
+  public OrderResponse mergeOrders(final String targetOrderId, final String sourceOrderId) {
+    appLogger.info(LOG, "Merging order %s into %s", sourceOrderId, targetOrderId);
+    if (targetOrderId.equals(sourceOrderId)) {
+      throw ValidationException.invalidInput("Cannot merge an order into itself");
+    }
+    final Order target = getOrderForOutlet(targetOrderId);
+    final Order source = getOrderForOutlet(sourceOrderId);
+    ensureCanEdit(target);
+    ensureCanEdit(source);
+
+    if (!target.outletId.equals(source.outletId)) {
+      throw ValidationException.invalidInput("Orders belong to different outlets");
+    }
+    if (target.status == Order.Status.BILLED || source.status == Order.Status.BILLED) {
+      throw ValidationException.invalidInput("Billed orders cannot be merged");
+    }
+
+    for (final OrderItem oi : orderItemRepository.listByOrder(source.id)) {
+      oi.orderId = target.id;
+      orderItemRepository.persist(oi);
+    }
+
+    source.status = Order.Status.CANCELLED;
+    source.subtotal = moneyZero();
+    source.taxTotal = moneyZero();
+    source.grandTotal = moneyZero();
+    source.notes = ((source.notes == null ? "" : source.notes + " ") + "[merged into " + target.id + "]").trim();
+    source.updatedAt = Instant.now();
+    orderRepository.persist(source);
+
+    recomputeTotals(target);
+
+    audit.record("ORDER_MERGED", target.outletId, "Order", target.id,
+      "Order " + source.id + " merged into " + target.id);
+    return get(targetOrderId);
   }
 
   private void recomputeTotals(final Order o) {
@@ -501,6 +743,7 @@ public class OrderPosService {
     o.subtotal = money(subtotal);
     if (o.taxTotal == null) o.taxTotal = moneyZero();
     if (o.discountTotal == null) o.discountTotal = moneyZero();
+    if (o.discountTotal.compareTo(o.subtotal) > 0) o.discountTotal = o.subtotal; // items were cancelled after the discount
 
     o.grandTotal = money(o.subtotal.add(o.taxTotal).subtract(o.discountTotal));
     o.updatedAt = Instant.now();

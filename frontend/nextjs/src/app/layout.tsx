@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/styles/ThemeProvider";
+import DialogHost from "@/components/ui/DialogHost";
 
 export const metadata = {
   title: "FoodGrid | Restaurant Management System",
@@ -44,9 +45,14 @@ export const viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* The app has its own dark theme; stop Dark Reader from re-darkening it */}
+        <meta name="darkreader-lock" />
+      </head>
       <body>
         <ThemeProvider>
           {children}
+          <DialogHost />
         </ThemeProvider>
       </body>
     </html>

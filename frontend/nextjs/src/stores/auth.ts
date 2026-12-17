@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import Cookies from 'js-cookie';
 
 interface UserProfile {
   id: string;
@@ -27,19 +26,19 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
 
       login: (token, user) => {
-        // Store in cookie for server-side checks if needed
-        Cookies.set('fg_customer_token', token, { expires: 30 });
+        // No cookie here on purpose: cookies are shared by every tab on this
+        // origin and can't be scoped per tab. The token lives only in this
+        // store, persisted to sessionStorage (see below), which IS per-tab.
         set({ token, user, isAuthenticated: true });
       },
 
       logout: () => {
-        Cookies.remove('fg_customer_token');
         set({ token: null, user: null, isAuthenticated: false });
       },
     }),
     {
       name: 'foodgrid-customer-auth',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => sessionStorage),
     }
   )
 );

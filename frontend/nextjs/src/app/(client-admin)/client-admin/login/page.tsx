@@ -30,8 +30,8 @@ export default function Page() {
         return;
       }
       
-      localStorage.setItem("fg_client_admin_access_token", res.accessToken);
-      localStorage.setItem("fg_client_admin_refresh_token", res.refreshToken);
+      sessionStorage.setItem("fg_client_admin_access_token", res.accessToken);
+      sessionStorage.setItem("fg_client_admin_refresh_token", res.refreshToken);
       window.location.href = "/client-admin";
     } catch (e: any) {
       setError(e?.message ?? "Login failed");
@@ -110,7 +110,7 @@ export default function Page() {
           </div>
         ) : null}
 
-        <div style={{ display: "grid", gap: 12 }}>
+        <form onSubmit={(e) => { e.preventDefault(); if (!loading) onLogin(); }} style={{ display: "grid", gap: 12 }}>
           <div>
             <label style={labelStyle}>Email</label>
             <input
@@ -157,7 +157,7 @@ export default function Page() {
           </div>
 
           <button
-            onClick={onLogin}
+            type="submit"
             disabled={!canSubmit || loading}
             style={{
               width: "100%",
@@ -175,10 +175,16 @@ export default function Page() {
             {loading ? "Signing in..." : "Sign in"}
           </button>
 
+          <div style={{ textAlign: "center" }}>
+            <a href="/admin-forgot-password?role=client-admin" style={{ fontSize: 13, color: "var(--primary)" }}>
+              Forgot password?
+            </a>
+          </div>
+
           <div style={{ marginTop: 6, fontSize: 12, color: "var(--text-tertiary)" }}>
             This login is only for client administrators.
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );

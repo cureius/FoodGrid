@@ -11,6 +11,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ public class OutletAdminService {
 
   @Inject OutletRepository outletRepository;
   @Inject SecurityIdentity identity;
+  @Inject JsonWebToken jwt;
 
   public List<OutletResponse> list() {
     final String cid = clientId();
@@ -77,6 +79,8 @@ public class OutletAdminService {
     o.clientId = clientId();
     o.name = req.name();
     o.timezone = req.timezone();
+    applyServiceMode(o, req.serviceMode());
+    if (req.kotEnabled() != null) o.kotEnabled = req.kotEnabled();
     o.status = req.status() != null ? Outlet.Status.valueOf(req.status()) : Outlet.Status.ACTIVE;
     outletRepository.persist(o);
     return toResponse(o);
@@ -99,6 +103,8 @@ public class OutletAdminService {
 
     o.name = req.name();
     o.timezone = req.timezone();
+    applyServiceMode(o, req.serviceMode());
+    if (req.kotEnabled() != null) o.kotEnabled = req.kotEnabled();
     if (req.status() != null) {
       o.status = Outlet.Status.valueOf(req.status());
     }
@@ -125,6 +131,20 @@ public class OutletAdminService {
   }
 
   private String clientId() {
+    // Prefer the JWT claim: the SecurityIdentity's attributes map is never
+    // populated with it (only RolesAugmentor touches it, and only for roles),
+    // so reading identity.getAttributes() alone always returned null here.
+    if (jwt != null) {
+      try {
+        final Object c = jwt.getClaim("clientId");
+        if (c != null) {
+          final String s = c.toString();
+          if (!s.isBlank()) return s;
+        }
+      } catch (final Exception ignored) {
+        // fall through
+      }
+    }
     final Object v = identity.getAttributes().get("clientId");
     return v == null ? null : v.toString();
   }
@@ -140,7 +160,19 @@ public class OutletAdminService {
     return v == null ? null : v.toString();
   }
 
+  private static void applyServiceMode(final Outlet o, final String value) {
+    if (value == null || value.isBlank()) {
+      if (o.serviceMode == null) o.serviceMode = Outlet.ServiceMode.CAFE;
+      return;
+    }
+    try {
+      o.serviceMode = Outlet.ServiceMode.valueOf(value.trim().toUpperCase());
+    } catch (final IllegalArgumentException ex) {
+      throw com.foodgrid.common.exception.ValidationException.invalidStatus(value, "QSR, CAFE, FINE_DINE");
+    }
+  }
+
   private static OutletResponse toResponse(final Outlet o) {
-    return new OutletResponse(o.id, o.ownerId, o.name, o.timezone, o.status.name());
+    return new OutletResponse(o.id, o.ownerId, o.name, o.timezone, o.status.name(), o.serviceMode == null ? "CAFE" : o.serviceMode.name(), o.kotEnabled);
   }
 }

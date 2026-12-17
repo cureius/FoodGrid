@@ -24,7 +24,7 @@ export default function StaffRootLayout({
     }
 
     // Check for staff access token
-    const token = typeof window !== 'undefined' ? localStorage.getItem('fg_staff_access_token') : null;
+    const token = typeof window !== 'undefined' ? sessionStorage.getItem('fg_staff_access_token') : null;
     if (!token) {
       // No token, redirect to login
       if (typeof window !== 'undefined') {

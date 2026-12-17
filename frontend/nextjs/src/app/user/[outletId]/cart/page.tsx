@@ -1,9 +1,10 @@
 'use client';
 
+import { dialog } from "@/lib/dialog";
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/stores/cart';
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, calculateCartTotal, listOrders, getOrderStatusInfo, getImageUrl, createPaymentLink } from '@/lib/api/customer';
+import { formatPrice, calculateCartTotal, listOrders, getOrderStatusInfo, getPrimaryImage, createPaymentLink } from '@/lib/api/customer';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ArrowRight, Clock, ReceiptText, ChevronRight, Plus, Info } from 'lucide-react';
 import QuantityControl from '@/components/user/ui/QuantityControl';
@@ -91,7 +92,7 @@ export default function CartPage() {
         </div>
         {items.length > 0 && (
           <button 
-            onClick={() => { if(confirm('Clear entire cart?')) clearCart(); }}
+            onClick={async () => { if (await dialog.confirm('Clear entire cart?', { destructive: true, confirmText: 'Clear cart' })) clearCart(); }}
             className="clear-btn"
           >
             CLEAR
@@ -137,7 +138,7 @@ export default function CartPage() {
                                                 const link = await createPaymentLink(order.id);
                                                 if (link.paymentLink) window.open(link.paymentLink, '_blank');
                                             } catch (err) {
-                                                alert('Failed to generate payment link');
+                                                dialog.alert('Failed to generate payment link');
                                             }
                                         }}
                                      >
@@ -159,11 +160,13 @@ export default function CartPage() {
             {/* Cart Items */}
             <section className="items-section card">
               <div className="items-list">
-                {items.map((item) => (
+                {items.map((item) => {
+                  const imageUrl = getPrimaryImage(item.menuItem);
+                  return (
                   <div key={item.id} className="cart-item">
                     <div className="item-img-wrap">
-                      {item.menuItem.primaryImageUrl ? (
-                          <Image src={getImageUrl(item.menuItem.primaryImageUrl)!} alt={item.menuItem.name} width={48} height={48} className="item-img" />
+                      {imageUrl ? (
+                          <Image src={imageUrl} alt={item.menuItem.name} width={48} height={48} className="item-img" />
                       ) : (
                           <div className="item-img-placeholder">IMG</div>
                       )}
@@ -195,7 +198,8 @@ export default function CartPage() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               <button 

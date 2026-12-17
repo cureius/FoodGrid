@@ -3,5 +3,5 @@
 import EmployeesPage from '@/components/pos/EmployeesPage';
 
 export default function Page() {
-  return <EmployeesPage loginPath="/login" />;
+  return <EmployeesPage loginPath="/staff-login" />;
 }

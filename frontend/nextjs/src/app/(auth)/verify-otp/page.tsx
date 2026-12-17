@@ -36,9 +36,11 @@ function VerifyOtpInner() {
     try {
       setLoading(true);
       const res = await verifyPinOtp({ challengeId, otp, deviceId });
-      localStorage.setItem("fg_access_token", res.accessToken);
-      localStorage.setItem("fg_refresh_token", res.refreshToken);
-      window.location.href = "/employee-login";
+      sessionStorage.setItem("fg_staff_access_token", res.accessToken);
+      sessionStorage.setItem("fg_staff_refresh_token", res.refreshToken);
+      if (res.employee) sessionStorage.setItem("fg_staff_user", JSON.stringify(res.employee));
+      if (res.outlet) sessionStorage.setItem("fg_staff_outlet", JSON.stringify(res.outlet));
+      window.location.href = "/dashboard";
     } catch (e: any) {
       setError(e?.message ?? "Invalid OTP");
       setOtp("");
@@ -60,7 +62,7 @@ function VerifyOtpInner() {
       </button>
 
       <div style={{ marginTop: 12 }}>
-        <a href="/employee-login">Back to log in</a>
+        <a href="/staff-login">Back to log in</a>
       </div>
     </div>
   );

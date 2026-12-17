@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import rStyles from "./Tables.module.css";
+import FloorPlanEditor from "./floorplan/FloorPlanEditor";
+import FloorPlanViewer from "./floorplan/FloorPlanViewer";
 
 interface DiningTable {
   id: string;
@@ -37,6 +39,13 @@ interface DiningTable {
   displayName: string;
   capacity: number;
   status: string;
+  floorId?: string | null;
+  posX?: number | null;
+  posY?: number | null;
+  width?: number | null;
+  height?: number | null;
+  rotation?: number | null;
+  shape?: string | null;
 }
 
 
@@ -55,7 +64,9 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
   // Search & Filter
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list" | "plan">("grid");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [planRefresh, setPlanRefresh] = useState(0);
 
   // Dialogs
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -80,7 +91,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const token = localStorage.getItem(tokenKey);
+    const token = sessionStorage.getItem(tokenKey);
     if (!token) {
       router.push(loginPath);
     }
@@ -364,6 +375,28 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
               </button>
 
               <button
+                onClick={() => setEditorOpen(true)}
+                disabled={!selectedOutletId}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "14px 20px",
+                  borderRadius: 14,
+                  border: "1px solid var(--primary)",
+                  background: "var(--bg-surface)",
+                  color: "var(--primary)",
+                  cursor: !selectedOutletId ? "not-allowed" : "pointer",
+                  opacity: !selectedOutletId ? 0.6 : 1,
+                  fontSize: 14,
+                  fontWeight: 700,
+                }}
+              >
+                <LayoutGrid size={18} />
+                Floor plan
+              </button>
+
+              <button
                 onClick={handleCreateClick}
                 disabled={!selectedOutletId}
                 style={{
@@ -474,7 +507,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--primary)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(139, 92, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -503,7 +536,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--primary)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(139, 92, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -530,14 +563,14 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                       padding: "10px 14px",
                       borderRadius: 10,
                       border: "none",
-                      background: viewMode === "grid" ? "white" : "transparent",
+                      background: viewMode === "grid" ? "var(--component-bg)" : "transparent",
                       boxShadow: viewMode === "grid" ? "0 2px 4px rgba(0,0,0,0.08)" : "none",
                       cursor: "pointer",
                       transition: "all 0.2s ease",
                     }}
                     onMouseEnter={(e) => {
                       if (viewMode !== "grid") {
-                        e.currentTarget.style.background = "rgba(255,255,255,0.5)";
+                        e.currentTarget.style.background = "var(--component-hover)";
                       }
                     }}
                     onMouseLeave={(e) => {
@@ -555,14 +588,14 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                       padding: "10px 14px",
                       borderRadius: 10,
                       border: "none",
-                      background: viewMode === "list" ? "white" : "transparent",
+                      background: viewMode === "list" ? "var(--component-bg)" : "transparent",
                       boxShadow: viewMode === "list" ? "0 2px 4px rgba(0,0,0,0.08)" : "none",
                       cursor: "pointer",
                       transition: "all 0.2s ease",
                     }}
                     onMouseEnter={(e) => {
                       if (viewMode !== "list") {
-                        e.currentTarget.style.background = "rgba(255,255,255,0.5)";
+                        e.currentTarget.style.background = "var(--component-hover)";
                       }
                     }}
                     onMouseLeave={(e) => {
@@ -572,6 +605,24 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                   >
                     <List size={18} style={{ color: viewMode === "list" ? "var(--primary)" : "var(--text-secondary)" }} />
+                  </button>
+                  <button
+                    onClick={() => setViewMode("plan")}
+                    aria-label="Floor plan view"
+                    title="Floor plan"
+                    style={{
+                      padding: "10px 14px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: viewMode === "plan" ? "var(--component-bg)" : "transparent",
+                      boxShadow: viewMode === "plan" ? "0 2px 4px rgba(0,0,0,0.08)" : "none",
+                      cursor: "pointer",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      color: viewMode === "plan" ? "var(--primary)" : "var(--text-secondary)",
+                    }}
+                  >
+                    Plan
                   </button>
                 </div>
               </div>
@@ -608,6 +659,8 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
               </Card>
             ))}
           </div>
+        ) : viewMode === "plan" ? (
+          <FloorPlanViewer outletId={selectedOutletId} tables={tables} refreshKey={planRefresh} onEdit={() => setEditorOpen(true)} />
         ) : filteredTables.length === 0 ? (
           <Card>
             <div style={{ padding: 60, textAlign: "center" }}>
@@ -744,12 +797,12 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = "var(--primary)";
                         e.currentTarget.style.color = "var(--primary)";
-                        e.currentTarget.style.background = "#faf5ff";
+                        e.currentTarget.style.background = "var(--primary-light)";
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = "var(--component-border)";
                         e.currentTarget.style.color = "var(--text-secondary)";
-                        e.currentTarget.style.background = "white";
+                        e.currentTarget.style.background = "var(--bg-surface)";
                       }}
                     >
                       <Edit size={16} /> Edit
@@ -759,8 +812,8 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                       style={{
                         padding: "12px 14px",
                         borderRadius: 12,
-                        border: "1px solid #fecaca",
-                        background: "#fef2f2",
+                        border: "1px solid var(--danger-light)",
+                        background: "var(--danger-light)",
                         color: "var(--danger)",
                         cursor: "pointer",
                         display: "flex",
@@ -769,12 +822,10 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                         transition: "all 0.2s ease",
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "#fee2e2";
-                        e.currentTarget.style.borderColor = "#fca5a5";
+                        e.currentTarget.style.filter = "brightness(0.95)";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "#fef2f2";
-                        e.currentTarget.style.borderColor = "#fecaca";
+                        e.currentTarget.style.filter = "none";
                       }}
                     >
                       <Trash2 size={16} />
@@ -875,12 +926,12 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = "var(--primary)";
                         e.currentTarget.style.color = "var(--primary)";
-                        e.currentTarget.style.background = "#faf5ff";
+                        e.currentTarget.style.background = "var(--primary-light)";
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = "var(--component-border)";
                         e.currentTarget.style.color = "var(--text-secondary)";
-                        e.currentTarget.style.background = "white";
+                        e.currentTarget.style.background = "var(--bg-surface)";
                       }}
                     >
                       <Edit size={16} /> Edit
@@ -890,8 +941,8 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                       style={{
                         padding: "10px 12px",
                         borderRadius: 10,
-                        border: "1px solid #fecaca",
-                        background: "#fef2f2",
+                        border: "1px solid var(--danger-light)",
+                        background: "var(--danger-light)",
                         color: "var(--danger)",
                         cursor: "pointer",
                         display: "flex",
@@ -899,12 +950,10 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                         transition: "all 0.2s ease",
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "#fee2e2";
-                        e.currentTarget.style.borderColor = "#fca5a5";
+                        e.currentTarget.style.filter = "brightness(0.95)";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "#fef2f2";
-                        e.currentTarget.style.borderColor = "#fecaca";
+                        e.currentTarget.style.filter = "none";
                       }}
                     >
                       <Trash2 size={16} />
@@ -936,7 +985,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                 <div className={rStyles.dialogContent}
                   onClick={(e) => e.stopPropagation()}
                 >
-              <div style={{ padding: 28, textAlign: "center", borderBottom: "1px solid var(--bg-tertiary)", background: "linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)" }}>
+              <div style={{ padding: 28, textAlign: "center", borderBottom: "1px solid var(--bg-tertiary)", background: "var(--primary-light)" }}>
                 <div style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "0 8px 24px rgba(139, 92, 246, 0.3)" }}>
                   <LayoutGrid size={32} style={{ color: "white" }} />
                 </div>
@@ -964,7 +1013,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--primary)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(139, 92, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -994,7 +1043,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--primary)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(139, 92, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1026,7 +1075,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--primary)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(139, 92, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1055,7 +1104,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--primary)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(139, 92, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1090,7 +1139,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = "var(--component-border)";
-                    e.currentTarget.style.background = "white";
+                    e.currentTarget.style.background = "var(--bg-surface)";
                   }}
                 >
                   Cancel
@@ -1154,7 +1203,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                 <div className={rStyles.dialogContent}
                   onClick={(e) => e.stopPropagation()}
                 >
-              <div style={{ padding: 28, textAlign: "center", borderBottom: "1px solid var(--bg-tertiary)", background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)" }}>
+              <div style={{ padding: 28, textAlign: "center", borderBottom: "1px solid var(--bg-tertiary)", background: "var(--info-light)" }}>
                 <div style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(135deg, var(--info) 0%, #2563eb 100%)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "0 8px 24px rgba(59, 130, 246, 0.3)" }}>
                   <Edit size={32} style={{ color: "white" }} />
                 </div>
@@ -1182,7 +1231,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--info)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1212,7 +1261,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--info)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1244,7 +1293,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--info)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1273,7 +1322,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                     }}
                     onFocus={(e) => {
                       e.currentTarget.style.borderColor = "var(--info)";
-                      e.currentTarget.style.background = "white";
+                      e.currentTarget.style.background = "var(--bg-surface)";
                       e.currentTarget.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)";
                     }}
                     onBlur={(e) => {
@@ -1308,7 +1357,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = "var(--component-border)";
-                    e.currentTarget.style.background = "white";
+                    e.currentTarget.style.background = "var(--bg-surface)";
                   }}
                 >
                   Cancel
@@ -1380,7 +1429,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div style={{ padding: 32, textAlign: "center", borderBottom: "1px solid var(--bg-tertiary)", background: "linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)" }}>
+              <div style={{ padding: 32, textAlign: "center", borderBottom: "1px solid var(--bg-tertiary)", background: "var(--danger-light)" }}>
                 <div style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(135deg, var(--danger) 0%, var(--danger) 100%)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "0 8px 24px rgba(239, 68, 68, 0.3)" }}>
                   <Trash2 size={32} style={{ color: "white" }} />
                 </div>
@@ -1410,7 +1459,7 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = "var(--component-border)";
-                    e.currentTarget.style.background = "white";
+                    e.currentTarget.style.background = "var(--bg-surface)";
                   }}
                 >
                   Cancel
@@ -1482,6 +1531,15 @@ export default function TablesPage({ loginPath = "/client-admin/login" }: { logi
           outline-offset: 2px;
         }
       `}</style>
+
+      {editorOpen && selectedOutletId ? (
+        <FloorPlanEditor
+          outletId={selectedOutletId}
+          outletName={selectedOutlet?.name}
+          onClose={() => { setEditorOpen(false); fetchTables(); setPlanRefresh((n) => n + 1); }}
+          onSaved={() => { fetchTables(); setPlanRefresh((n) => n + 1); }}
+        />
+      ) : null}
     </div>
   );
 }

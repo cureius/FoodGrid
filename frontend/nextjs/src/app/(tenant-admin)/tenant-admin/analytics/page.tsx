@@ -7,7 +7,7 @@ import { isTenantAdmin } from "@/lib/utils/admin";
 
 export default function AnalyticsPage() {
   useEffect(() => {
-    const t = localStorage.getItem("fg_tenant_admin_access_token");
+    const t = sessionStorage.getItem("fg_tenant_admin_access_token");
     if (!t || !isTenantAdmin()) {
       if (typeof globalThis !== 'undefined' && globalThis.location) {
         globalThis.location.href = "/tenant-admin-login";
@@ -49,7 +49,7 @@ export default function AnalyticsPage() {
           <p style={{ color: 'var(--text-muted)' }}>Deep dive into system performance and growth</p>
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
-          <div style={{ background: 'white', padding: '8px 16px', borderRadius: '10px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
+          <div style={{ background: 'var(--bg-card)', padding: '8px 16px', borderRadius: '10px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
             <Calendar size={16} />
             Last 30 Days
           </div>
@@ -66,7 +66,7 @@ export default function AnalyticsPage() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
         {/* Revenue Chart Placeholder */}
-        <div style={{ background: 'white', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
+        <div style={{ background: 'var(--bg-card)', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Revenue Growth</h3>
             <div style={{ background: 'var(--bg-muted)', padding: '4px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 600 }}>Monthly</div>
@@ -96,7 +96,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Recent Tenants */}
-        <div style={{ background: 'white', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
+        <div style={{ background: 'var(--bg-card)', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '20px' }}>Recent Signups</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {data.recentTenants.map((t) => (
@@ -123,9 +123,9 @@ export default function AnalyticsPage() {
 
 function StatCard({ title, value, change, trend, icon: Icon, color }: any) {
   return (
-    <div style={{ background: 'white', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+    <div style={{ background: 'var(--bg-card)', padding: '24px', borderRadius: '16px', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-        <div style={{ padding: '12px', borderRadius: '12px', background: `${color}1A` }}>
+        <div style={{ padding: '12px', borderRadius: '12px', background: `color-mix(in srgb, ${color} 10%, transparent)` }}>
           <Icon size={24} color={color} />
         </div>
         <div style={{ 

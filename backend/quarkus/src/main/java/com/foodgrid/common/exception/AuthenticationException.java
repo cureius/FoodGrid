@@ -49,4 +49,8 @@ public class AuthenticationException extends FoodGridException {
     public static AuthenticationException accountLocked() {
         return new AuthenticationException(ErrorCode.AUTH_ACCOUNT_LOCKED, "Account is locked due to too many failed attempts");
     }
+
+    public static AuthenticationException tooManyAttempts() {
+        return new AuthenticationException(ErrorCode.AUTH_TOO_MANY_ATTEMPTS, "Too many invalid attempts, please request a new code");
+    }
 }

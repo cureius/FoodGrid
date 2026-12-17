@@ -26,6 +26,21 @@ public class Outlet extends PanacheEntityBase {
   @Column(nullable = false)
   public Status status;
 
+  @Enumerated(EnumType.STRING)
+  @Column(name = "service_mode", nullable = false, length = 20)
+  public ServiceMode serviceMode = ServiceMode.CAFE;
+
+  /** Kitchen order tickets: dine-in orders are sent to the kitchen and a KOT is printed on order. */
+  @Column(name = "kot_enabled", nullable = false)
+  public boolean kotEnabled = false;
+
+  /** How the outlet serves guests; drives POS flows (counter-first vs table-first). */
+  public enum ServiceMode {
+    QSR,
+    CAFE,
+    FINE_DINE
+  }
+
   public enum Status {
     ACTIVE,
     INACTIVE

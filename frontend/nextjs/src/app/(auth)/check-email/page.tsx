@@ -47,7 +47,7 @@ function CheckEmailInner() {
       </div>
 
       <div style={{ marginTop: 12 }}>
-        <a href="/employee-login">Back to log in</a>
+        <a href="/staff-login">Back to log in</a>
       </div>
     </div>
   );

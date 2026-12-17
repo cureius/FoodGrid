@@ -80,19 +80,19 @@ export function getAdminRole(): AdminRole | null {
   if (typeof window === 'undefined') return null;
   
   // Check tenant admin token first
-  const tenantToken = localStorage.getItem('fg_tenant_admin_access_token');
+  const tenantToken = sessionStorage.getItem('fg_tenant_admin_access_token');
   if (tenantToken && isTenantAdminToken(tenantToken)) {
     return 'TENANT_ADMIN';
   }
   
   // Check client admin token
-  const clientToken = localStorage.getItem('fg_client_admin_access_token');
+  const clientToken = sessionStorage.getItem('fg_client_admin_access_token');
   if (clientToken && isClientAdminToken(clientToken)) {
     return 'CLIENT_ADMIN';
   }
   
   // Legacy: check old admin token
-  const adminToken = localStorage.getItem('fg_admin_access_token');
+  const adminToken = sessionStorage.getItem('fg_admin_access_token');
   if (adminToken) {
     return getAdminRoleFromToken(adminToken);
   }
@@ -122,13 +122,13 @@ export function hasAdminRole(): boolean {
   if (typeof window === 'undefined') return false;
   
   // Check tenant admin token
-  const tenantToken = localStorage.getItem('fg_tenant_admin_access_token');
+  const tenantToken = sessionStorage.getItem('fg_tenant_admin_access_token');
   if (tenantToken && hasRole(tenantToken, 'ADMIN')) {
     return true;
   }
   
   // Check admin token
-  const adminToken = localStorage.getItem('fg_admin_access_token');
+  const adminToken = sessionStorage.getItem('fg_admin_access_token');
   if (adminToken && hasRole(adminToken, 'ADMIN')) {
     return true;
   }

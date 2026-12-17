@@ -9,6 +9,7 @@ import com.foodgrid.pos.repo.MenuItemImageRepository;
 import com.foodgrid.pos.repo.MenuItemRecipeRepository;
 import com.foodgrid.pos.repo.MenuItemRepository;
 import io.quarkus.security.identity.SecurityIdentity;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -30,6 +31,7 @@ public class MenuCustomerService {
   @Inject MenuItemImageRepository imageRepository;
   @Inject MenuItemRecipeRepository recipeRepository;
   @Inject SecurityIdentity identity;
+  @Inject JsonWebToken jwt;
   @Inject ImageUploadService imageUploadService;
 
   public List<MenuCategoryResponse> listCategories(final String outletId) {
@@ -117,6 +119,18 @@ public class MenuCustomerService {
   }
 
   private String claim(final String name) {
+    // Prefer the JWT claim: the SecurityIdentity's attributes map is never
+    // populated with custom claims (only RolesAugmentor touches it, and only
+    // for roles), so reading identity.getAttributes() alone always returned null.
+    if (jwt != null) {
+      try {
+        final Object c = jwt.getClaim(name);
+        if (c != null) {
+          final String s = c.toString();
+          if (!s.isBlank()) return s;
+        }
+      } catch (final Exception ignored) { }
+    }
     final Object v = identity.getAttributes().get(name);
     return v == null ? null : v.toString();
   }

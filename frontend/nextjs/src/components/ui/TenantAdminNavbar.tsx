@@ -24,8 +24,8 @@ export const TenantAdminNavbar = () => {
   }
 
   const handleLogout = () => {
-    localStorage.removeItem("fg_admin_access_token");
-    localStorage.removeItem("fg_admin_refresh_token");
+    sessionStorage.removeItem("fg_admin_access_token");
+    sessionStorage.removeItem("fg_admin_refresh_token");
     if (typeof globalThis !== 'undefined' && globalThis.location) {
       globalThis.location.href = "/admin-login";
     }

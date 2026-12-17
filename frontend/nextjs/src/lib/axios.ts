@@ -27,14 +27,12 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Clear auth state and redirect to login
+      // Clear the (now-invalid) auth state, but don't force-navigate the
+      // whole browser to /user/login: browsing is allowed without being
+      // logged in, so a 401 here just means "treat the user as logged out"
+      // and let whatever triggered this call (e.g. checkout) ask for login
+      // inline via LoginSheet instead.
       useAuthStore.getState().logout();
-      if (typeof window !== 'undefined') {
-        const currentPath = window.location.pathname;
-        if (!currentPath.includes('/login')) {
-            window.location.href = `/user/login?redirect=${encodeURIComponent(currentPath)}`;
-        }
-      }
     }
     return Promise.reject(error);
   }

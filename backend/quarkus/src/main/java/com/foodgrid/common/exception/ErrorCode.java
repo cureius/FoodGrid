@@ -15,6 +15,7 @@ public enum ErrorCode {
     AUTH_OTP_EXPIRED("AUTH_006", "OTP has expired", 401),
     AUTH_PIN_INVALID("AUTH_007", "Invalid PIN", 401),
     AUTH_ACCOUNT_LOCKED("AUTH_008", "Account is locked", 401),
+    AUTH_TOO_MANY_ATTEMPTS("AUTH_009", "Too many invalid attempts, request a new code", 429),
 
     // Authorization errors (AUTHZ_xxx) - 403
     AUTHZ_ACCESS_DENIED("AUTHZ_001", "Access denied", 403),
@@ -53,6 +54,7 @@ public enum ErrorCode {
     VAL_AMOUNT_INVALID("VAL_008", "Amount must be positive", 400),
     VAL_STATUS_INVALID("VAL_009", "Invalid status value", 400),
     VAL_DATE_RANGE_INVALID("VAL_010", "Invalid date range", 400),
+    VAL_WEAK_PASSWORD("VAL_011", "Password does not meet minimum requirements", 400),
 
     // Business logic errors (BIZ_xxx) - 400/409
     BIZ_ORDER_NOT_EDITABLE("BIZ_001", "Order cannot be modified in current state", 400),

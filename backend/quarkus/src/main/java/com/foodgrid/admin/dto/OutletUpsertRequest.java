@@ -6,5 +6,7 @@ public record OutletUpsertRequest(
   @NotBlank String ownerId,
   @NotBlank String name,
   @NotBlank String timezone,
-  String status
+  String status,
+  String serviceMode,
+  Boolean kotEnabled
 ) {}

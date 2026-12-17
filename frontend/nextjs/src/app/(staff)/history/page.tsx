@@ -3,5 +3,5 @@
 import HistoryPage from '@/components/pos/HistoryPage';
 
 export default function Page() {
-  return <HistoryPage loginPath="/login" />;
+  return <HistoryPage loginPath="/staff-login" />;
 }

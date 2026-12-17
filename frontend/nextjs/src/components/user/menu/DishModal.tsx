@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChefHat, Info } from 'lucide-react';
 import Image from 'next/image';
-import { MenuItem, getImageUrl, formatPrice } from '@/lib/api/customer';
+import { MenuItem, getPrimaryImage, formatPrice } from '@/lib/api/customer';
 import { useCartStore } from '@/stores/cart';
 import VegIndicator from '@/components/user/ui/VegIndicator';
 import QuantityControl from '@/components/user/ui/QuantityControl';
@@ -67,15 +67,16 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               exit={{ y: '100%', opacity: 0 }}
               transition={{ type: 'spring', damping: 30, stiffness: 300, mass: 0.8 }}
               className="modal-content"
+              style={{ pointerEvents: 'auto' }}
             >
               {/* Header Image Section */}
               <div className="modal-image-wrapper">
-                {item.primaryImageUrl ? (
-                    <Image 
-                      src={getImageUrl(item.primaryImageUrl)!} 
-                      alt={item.name} 
-                      fill 
-                      className="modal-image" 
+                {getPrimaryImage(item) ? (
+                    <Image
+                      src={getPrimaryImage(item)!}
+                      alt={item.name}
+                      fill
+                      className="modal-image"
                       priority
                     />
                 ) : (
@@ -192,7 +193,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               }
             }
             .modal-content {
-              background-color: #ffffff;
+              background-color: var(--bg-surface);
               width: 100%;
               max-width: 480px;
               border-radius: 32px 32px 0 0;
@@ -216,7 +217,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               height: 300px;
               width: 100%;
               flex-shrink: 0;
-              background-color: #f1f3f5;
+              background-color: var(--bg-tertiary);
             }
             .modal-image {
               object-fit: cover;
@@ -227,10 +228,10 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               display: flex;
               align-items: center;
               justify-content: center;
-              background-color: #e9ecef;
+              background-color: var(--bg-tertiary);
             }
             .placeholder-icon {
-              color: rgba(0,0,0,0.05);
+              color: var(--component-border-hover);
             }
             .modal-image-overlay {
               position: absolute;
@@ -263,7 +264,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               overflow-y: auto;
               flex: 1;
               scrollbar-width: thin;
-              background-color: #ffffff;
+              background-color: var(--bg-surface);
             }
             .modal-header {
               display: flex;
@@ -277,7 +278,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               font-size: 28px;
               font-weight: 850;
               line-height: 1.1;
-              color: #111111;
+              color: var(--text-primary);
               letter-spacing: -0.03em;
             }
             .modal-price-wrapper {
@@ -291,7 +292,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
             }
             .modal-bestseller {
               display: inline-block;
-              background: #FFF5E6;
+              background: var(--secondary-light);
               color: #F69B42;
               font-size: 11px;
               font-weight: 900;
@@ -315,7 +316,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               margin-top: 2px;
             }
             .modal-description {
-              color: #475569;
+              color: var(--text-secondary);
               font-size: 15px;
               line-height: 1.6;
               font-weight: 500;
@@ -362,7 +363,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
             }
             .form-textarea:focus {
               border-color: var(--primary, #4B70F5);
-              background-color: #ffffff;
+              background-color: var(--bg-surface);
               box-shadow: 0 10px 25px rgba(75, 112, 245, 0.08);
             }
             .modal-footer-spacer { height: 100px; }
@@ -371,7 +372,7 @@ export default function DishModal({ item, isOpen, onClose }: DishModalProps) {
               align-items: center;
               gap: 20px;
               padding: 24px 32px;
-              background-color: #ffffff;
+              background-color: var(--bg-surface);
               border-top: 1px solid var(--bg-tertiary);
               position: absolute;
               bottom: 0;

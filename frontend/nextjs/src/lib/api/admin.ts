@@ -1,3 +1,4 @@
+import { handleUnauthorized } from "./common";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
@@ -11,6 +12,15 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
+
+
+    if (res.status === 401) {
+
+
+      handleUnauthorized();
+
+
+    }
     let msg = `Request failed (${res.status})`;
     try {
       const body = await res.json();
@@ -41,28 +51,49 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 function adminAuthHeader(): Record<string, string> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("fg_admin_access_token") : null;
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("fg_admin_access_token") : null;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 function tenantAdminAuthHeader(): Record<string, string> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("fg_tenant_admin_access_token") : null;
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("fg_tenant_admin_access_token") : null;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 // For ADMIN-only endpoints, try tenant admin token first (as TENANT_ADMIN users may have ADMIN role),
 // then fall back to admin token
 function adminOnlyAuthHeader(): Record<string, string> {
-  const tenantAdminToken = typeof window !== "undefined" ? localStorage.getItem("fg_tenant_admin_access_token") : null;
+  const tenantAdminToken = typeof window !== "undefined" ? sessionStorage.getItem("fg_tenant_admin_access_token") : null;
   if (tenantAdminToken) {
     return { Authorization: `Bearer ${tenantAdminToken}` };
   }
-  const adminToken = typeof window !== "undefined" ? localStorage.getItem("fg_admin_access_token") : null;
+  const adminToken = typeof window !== "undefined" ? sessionStorage.getItem("fg_admin_access_token") : null;
   return adminToken ? { Authorization: `Bearer ${adminToken}` } : {};
 }
 
 export function adminLogin(input: { email: string; password: string }) {
   return http<any>(`/api/v1/admin/auth/login`, {
+    method: "POST",
+    body: JSON.stringify(input)
+  });
+}
+
+export function adminForgotPassword(input: { email: string }) {
+  return http<{ status: string; challengeId: string; maskedEmail: string }>(
+    `/api/v1/admin/auth/forgot-password`,
+    { method: "POST", body: JSON.stringify(input) }
+  );
+}
+
+export function adminResendForgotPassword(input: { challengeId: string }) {
+  return http<{ status: string; challengeId: string; maskedEmail: string }>(
+    `/api/v1/admin/auth/forgot-password/resend`,
+    { method: "POST", body: JSON.stringify(input) }
+  );
+}
+
+export function adminResetPassword(input: { challengeId: string; otp: string; newPassword: string }) {
+  return http<{ status: string }>(`/api/v1/admin/auth/reset-password`, {
     method: "POST",
     body: JSON.stringify(input)
   });

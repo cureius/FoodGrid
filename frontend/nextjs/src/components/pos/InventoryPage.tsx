@@ -1,7 +1,9 @@
 'use client';
 
+import { dialog } from "@/lib/dialog";
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import styles from './Inventory.module.css';
 import {
   listMenuCategories,
@@ -10,6 +12,9 @@ import {
   deleteMenuCategory,
   listMenuItems,
   createMenuItem,
+  getOrderTypePricing,
+  saveItemOrderTypePricing,
+  type OrderTypePricingEntry,
   updateMenuItem,
   deleteMenuItem,
   getMenuItem,
@@ -51,6 +56,7 @@ import {
 } from '@/lib/api/clientAdmin';
 import ImageUploadDropbox from '@/components/ui/ImageUploadDropbox';
 import RecipeManager from '@/components/ui/RecipeManager';
+import MenuImportModal from '@/components/ui/MenuImportModal';
 import { useOutlet } from '@/contexts/OutletContext';
 
 type StockLevel = 'high' | 'medium' | 'low' | 'empty';
@@ -245,11 +251,14 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
   // Outlet from context
   const { selectedOutletId } = useOutlet();
 
+  const itemHref = (id: string) =>
+    `${loginPath.includes('client-admin') ? '/client-admin' : ''}/inventory/${encodeURIComponent(id)}`;
+
   // Auth check
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const token = localStorage.getItem(tokenKey);
+    const token = sessionStorage.getItem(tokenKey);
     if (!token) {
       router.push(loginPath);
     }
@@ -335,6 +344,42 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
   const [menuItemsError, setMenuItemsError] = useState<string | null>(null);
   const [isMenuItemModalOpen, setIsMenuItemModalOpen] = useState(false);
   const [editingMenuItem, setEditingMenuItem] = useState<MenuItemResponse | null>(null);
+  // Per order-type pricing (only shown when the backend feature switch is on)
+  const ORDER_TYPES = [
+    { value: 'DINE_IN', label: 'Dine in' },
+    { value: 'TAKEAWAY', label: 'Takeaway' },
+    { value: 'DELIVERY', label: 'Delivery' },
+  ] as const;
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [pricingEnabled, setPricingEnabled] = useState(false);
+  const [pricingEntries, setPricingEntries] = useState<OrderTypePricingEntry[]>([]);
+  const [pricingForm, setPricingForm] = useState<Record<string, { price: string; available: boolean }>>({});
+
+  const loadPricing = useCallback(async () => {
+    if (!selectedOutletId) return;
+    try {
+      const res = await getOrderTypePricing(selectedOutletId);
+      setPricingEnabled(!!res?.enabled);
+      setPricingEntries(res?.entries ?? []);
+    } catch {
+      setPricingEnabled(false);
+      setPricingEntries([]);
+    }
+  }, [selectedOutletId]);
+
+  useEffect(() => {
+    loadPricing();
+  }, [loadPricing]);
+
+  const buildPricingForm = (itemId: string | null) => {
+    const form: Record<string, { price: string; available: boolean }> = {};
+    ORDER_TYPES.forEach((t) => {
+      const e = itemId ? pricingEntries.find((x) => x.menuItemId === itemId && x.orderType === t.value) : undefined;
+      form[t.value] = { price: e && e.price != null ? String(e.price) : '', available: e ? e.available : true };
+    });
+    return form;
+  };
+
   const [menuItemForm, setMenuItemForm] = useState<MenuItemUpsertInput>({
     name: '',
     categoryId: '',
@@ -552,7 +597,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       setIsCategoryModalOpen(false);
       fetchMenuCategories();
     } catch (err: any) {
-      alert(err?.message || 'Failed to save category');
+      dialog.alert(err?.message || 'Failed to save category');
     } finally {
       setCategorySubmitting(false);
     }
@@ -560,13 +605,13 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
 
   const handleDeleteMenuCategory = async (categoryId: string) => {
     if (!selectedOutletId) return;
-    if (!confirm('Are you sure you want to delete this category?')) return;
+    if (!(await dialog.confirm('Are you sure you want to delete this category?'))) return;
     setDeletingCategoryId(categoryId);
     try {
       await deleteMenuCategory(selectedOutletId, categoryId);
       fetchMenuCategories();
     } catch (err: any) {
-      alert(err?.message || 'Failed to delete category');
+      dialog.alert(err?.message || 'Failed to delete category');
     } finally {
       setDeletingCategoryId(null);
     }
@@ -640,7 +685,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       setIsIngredientModalOpen(false);
       fetchIngredients();
     } catch (err: any) {
-      alert(err?.message || 'Failed to save ingredient');
+      dialog.alert(err?.message || 'Failed to save ingredient');
     } finally {
       setIngredientSubmitting(false);
     }
@@ -648,13 +693,13 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
 
   const handleDeleteIngredient = async (ingredientId: string) => {
     if (!selectedOutletId) return;
-    if (!confirm('Are you sure you want to delete this ingredient?')) return;
+    if (!(await dialog.confirm('Are you sure you want to delete this ingredient?'))) return;
     setDeletingIngredientId(ingredientId);
     try {
       await deleteIngredient(selectedOutletId, ingredientId);
       fetchIngredients();
     } catch (err: any) {
-      alert(err?.message || 'Failed to delete ingredient');
+      dialog.alert(err?.message || 'Failed to delete ingredient');
     } finally {
       setDeletingIngredientId(null);
     }
@@ -680,7 +725,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       setIsStockMovementModalOpen(false);
       fetchIngredients();
     } catch (err: any) {
-      alert(err?.message || 'Failed to record stock movement');
+      dialog.alert(err?.message || 'Failed to record stock movement');
     } finally {
       setStockMovementSubmitting(false);
     }
@@ -723,7 +768,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       setIsUnitModalOpen(false);
       fetchUnits();
     } catch (err: any) {
-      alert(err?.message || 'Failed to save unit');
+      dialog.alert(err?.message || 'Failed to save unit');
     } finally {
       setUnitSubmitting(false);
     }
@@ -731,13 +776,13 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
 
   const handleDeleteUnit = async (unitId: string) => {
     if (!selectedOutletId) return;
-    if (!confirm('Are you sure you want to delete this unit? This may affect ingredients using this unit.')) return;
+    if (!(await dialog.confirm('Are you sure you want to delete this unit? This may affect ingredients using this unit.'))) return;
     setDeletingUnitId(unitId);
     try {
       await deleteUnitOfMeasure(selectedOutletId, unitId);
       fetchUnits();
     } catch (err: any) {
-      alert(err?.message || 'Failed to delete unit');
+      dialog.alert(err?.message || 'Failed to delete unit');
     } finally {
       setDeletingUnitId(null);
     }
@@ -784,7 +829,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       setIsSupplierModalOpen(false);
       fetchSuppliers();
     } catch (err: any) {
-      alert(err?.message || 'Failed to save supplier');
+      dialog.alert(err?.message || 'Failed to save supplier');
     } finally {
       setSupplierSubmitting(false);
     }
@@ -792,20 +837,20 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
 
   const handleDeleteSupplier = async (supplierId: string) => {
     if (!selectedOutletId) return;
-    if (!confirm('Are you sure you want to delete this supplier? This may affect ingredients linked to this supplier.')) return;
+    if (!(await dialog.confirm('Are you sure you want to delete this supplier? This may affect ingredients linked to this supplier.'))) return;
     setDeletingSupplierId(supplierId);
     try {
       await deleteSupplier(selectedOutletId, supplierId);
       fetchSuppliers();
     } catch (err: any) {
-      alert(err?.message || 'Failed to delete supplier');
+      dialog.alert(err?.message || 'Failed to delete supplier');
     } finally {
       setDeletingSupplierId(null);
     }
   };
   const handleBulkDelete = async () => {
     if (!selectedOutletId || selectedItemIds.size === 0) return;
-    if (!confirm(`Are you sure you want to delete ${selectedItemIds.size} selected items?`)) return;
+    if (!(await dialog.confirm(`Are you sure you want to delete ${selectedItemIds.size} selected items?`))) return;
 
     setIsBulkDeleting(true);
     const ids = Array.from(selectedItemIds);
@@ -834,7 +879,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       }
       setSelectedItemIds(new Set());
     } catch (err: any) {
-      alert(err?.message || 'Failed to delete items');
+      dialog.alert(err?.message || 'Failed to delete items');
     } finally {
       setIsBulkDeleting(false);
     }
@@ -852,6 +897,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
     });
     setImageUrlInput('');
     setPendingImageUploads([]);
+    setPricingForm(buildPricingForm(null));
     setIsMenuItemModalOpen(true);
   };
 
@@ -872,6 +918,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
     });
     setImageUrlInput('');
     setPendingImageUploads([]);
+    setPricingForm(buildPricingForm(item.id));
     setIsMenuItemModalOpen(true);
   };
 
@@ -898,6 +945,24 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
         menuItemId = newItem.id;
       }
 
+      // Save per order-type pricing (skipped when the feature is off)
+      if (pricingEnabled) {
+        try {
+          await saveItemOrderTypePricing(
+            selectedOutletId,
+            menuItemId,
+            ORDER_TYPES.map((t) => {
+              const f = pricingForm[t.value] ?? { price: '', available: true };
+              const n = f.price.trim() === '' ? null : Number(f.price);
+              return { orderType: t.value, price: n != null && Number.isFinite(n) ? n : null, available: f.available };
+            })
+          );
+          await loadPricing();
+        } catch (err: any) {
+          dialog.alert(err?.message || 'Item saved, but order-type pricing could not be saved');
+        }
+      }
+
       // Upload pending image files (for new items)
       if (pendingImageUploads.length > 0) {
         const existingImageCount = imagesToSubmit?.length || 0;
@@ -918,7 +983,7 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       setIsMenuItemModalOpen(false);
       fetchMenuItems();
     } catch (err: any) {
-      alert(err?.message || 'Failed to save menu item');
+      dialog.alert(err?.message || 'Failed to save menu item');
     } finally {
       setMenuItemSubmitting(false);
     }
@@ -926,13 +991,13 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
 
   const handleDeleteMenuItem = async (menuItemId: string) => {
     if (!selectedOutletId) return;
-    if (!confirm('Are you sure you want to delete this menu item?')) return;
+    if (!(await dialog.confirm('Are you sure you want to delete this menu item?'))) return;
     setDeletingMenuItemId(menuItemId);
     try {
       await deleteMenuItem(selectedOutletId, menuItemId);
       fetchMenuItems();
     } catch (err: any) {
-      alert(err?.message || 'Failed to delete menu item');
+      dialog.alert(err?.message || 'Failed to delete menu item');
     } finally {
       setDeletingMenuItemId(null);
     }
@@ -1212,6 +1277,15 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
             <PlusIcon />
             {activeTab === 'Units' ? 'Unit' : activeTab === 'Suppliers' ? 'Supplier' : addLabel}
           </button>
+          {activeTab === 'Menu' && (
+            <button
+              type="button"
+              onClick={() => setIsImportOpen(true)}
+              style={{ marginLeft: 8, padding: '8px 14px', borderRadius: 10, border: '1px solid var(--component-border)', background: 'var(--component-bg)', color: 'var(--text-primary)', fontWeight: 600, cursor: 'pointer' }}
+            >
+              Import CSV
+            </button>
+          )}
         </div>
       </div>
 
@@ -1485,8 +1559,17 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
                 <div className={styles.emptyText}>No menu items found. Add one to get started.</div>
               )}
               {!menuItemsLoading && !menuItemsError && filteredMenuItems.map((item) => (
-                <div key={item.id} className={styles.dishCard}>
-                  <div className={styles.dishSelectionOverlay}>
+                <div
+                  key={item.id}
+                  className={styles.dishCard}
+                  style={{ cursor: 'pointer' }}
+                  onClick={(e) => {
+                    // Checkbox, edit, delete and the name link handle their own clicks
+                    if ((e.target as HTMLElement).closest('a, button, input')) return;
+                    router.push(itemHref(item.id));
+                  }}
+                >
+                  <div className={styles.dishSelectionOverlay} onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
                       checked={selectedItemIds.has(item.id)}
@@ -1528,7 +1611,9 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
                     </div>
                   </div>
                   <div className={styles.dishBody}>
-                    <div className={styles.dishName}>{item.name}</div>
+                    <div className={styles.dishName}>
+                      <Link href={itemHref(item.id)} style={{ color: 'inherit' }}>{item.name}</Link>
+                    </div>
                     <div className={styles.dishCategory}>{item.categoryName || 'Uncategorized'}</div>
                     <div className={styles.dishFooter}>
                       <div className={styles.canServe}>₹{item.basePrice.toFixed(2)}</div>
@@ -1769,6 +1854,14 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
       </div>
 
       {/* Add/Edit Modal */}
+      {isImportOpen && selectedOutletId && (
+        <MenuImportModal
+          outletId={selectedOutletId}
+          onClose={() => setIsImportOpen(false)}
+          onImported={() => { fetchMenuItems(); fetchMenuCategories(); }}
+        />
+      )}
+
       {isMenuItemModalOpen && (
         <div className={styles.modalOverlay} onClick={() => setIsMenuItemModalOpen(false)}>
           <div className={styles.categoryModal} style={{ width: 'min(600px, 92vw)' }} onClick={(e) => e.stopPropagation()}>
@@ -1846,6 +1939,51 @@ export default function InventoryPage({ loginPath = "/client-admin/login" }: { l
                     />
                   </div>
                 </div>
+
+                {/* Order-type pricing */}
+                {pricingEnabled && (
+                  <div className={styles.field}>
+                    <label className={styles.label}>Price by order type</label>
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
+                      Leave the price empty to use the base price. Untick to hide the item for that order type.
+                    </div>
+                    <div style={{ display: 'grid', gap: 8 }}>
+                      {ORDER_TYPES.map((t) => {
+                        const f = pricingForm[t.value] ?? { price: '', available: true };
+                        return (
+                          <div key={t.value} style={{ display: 'grid', gridTemplateColumns: '110px 1fr auto', gap: 8, alignItems: 'center' }}>
+                            <span style={{ fontWeight: 600, fontSize: 13 }}>{t.label}</span>
+                            <div className={styles.priceWrap}>
+                              <span className={styles.pricePrefix}>₹</span>
+                              <input
+                                type="number"
+                                className={styles.priceInput}
+                                placeholder={String(menuItemForm.basePrice ?? 0)}
+                                value={f.price}
+                                disabled={!f.available}
+                                min="0"
+                                step="0.01"
+                                onChange={(e) =>
+                                  setPricingForm({ ...pricingForm, [t.value]: { ...f, price: e.target.value } })
+                                }
+                              />
+                            </div>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+                              <input
+                                type="checkbox"
+                                checked={f.available}
+                                onChange={(e) =>
+                                  setPricingForm({ ...pricingForm, [t.value]: { ...f, available: e.target.checked } })
+                                }
+                              />
+                              Available
+                            </label>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Veg/Non-Veg */}
                 <div className={styles.field}>

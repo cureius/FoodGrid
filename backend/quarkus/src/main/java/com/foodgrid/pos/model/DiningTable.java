@@ -28,6 +28,28 @@ public class DiningTable extends PanacheEntityBase {
   @Column(nullable = false)
   public Status status;
 
+  /** Floor-plan placement; all null until the table is placed in the editor. */
+  @Column(name = "floor_id", length = 36)
+  public String floorId;
+
+  @Column(name = "pos_x")
+  public Integer posX;
+
+  @Column(name = "pos_y")
+  public Integer posY;
+
+  @Column(name = "width")
+  public Integer width;
+
+  @Column(name = "height")
+  public Integer height;
+
+  @Column(name = "rotation")
+  public Integer rotation;
+
+  @Column(name = "shape", length = 16)
+  public String shape;
+
   @Temporal(TemporalType.TIMESTAMP)
   @Column(name = "created_at")
   public Date createdAt;

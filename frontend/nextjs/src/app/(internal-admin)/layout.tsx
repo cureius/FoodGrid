@@ -19,7 +19,7 @@ export default function InternalAdminLayout({
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("fg_admin_access_token") || localStorage.getItem("fg_tenant_admin_access_token");
+    const token = sessionStorage.getItem("fg_admin_access_token") || sessionStorage.getItem("fg_tenant_admin_access_token");
     if (!token) {
        window.location.href = "/tenant-admin-login";
        return;

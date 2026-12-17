@@ -6,5 +6,12 @@ public record DiningTableResponse(
   String tableCode,
   String displayName,
   int capacity,
-  String status
+  String status,
+  String floorId,
+  Integer posX,
+  Integer posY,
+  Integer width,
+  Integer height,
+  Integer rotation,
+  String shape
 ) {}

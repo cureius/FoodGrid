@@ -1,12 +1,15 @@
 "use client";
 
+import { dialog } from "@/lib/dialog";
 import React, { useMemo, useState, useEffect } from "react";
+import { usePersistedState } from "@/lib/usePersistedState";
 import styles from "./Orders.module.css";
 import Card from "@/components/ui/Card";
-import { Plus, Search, ChevronDown, ArrowRight, FileText, X, Timer, CheckCircle2, UtensilsCrossed, Loader2, RefreshCw, Zap, CreditCard, Utensils, Trash2, CheckSquare, Square, ReceiptText, Calendar, LayoutGrid, Kanban as KanbanIcon } from "lucide-react";
+import { Plus, Search, ChevronDown, ArrowRight, FileText, X, Timer, CheckCircle2, UtensilsCrossed, Loader2, RefreshCw, Zap, CreditCard, Utensils, Trash2, CheckSquare, Square, ReceiptText, Calendar, LayoutGrid, Kanban as KanbanIcon, Printer } from "lucide-react";
 import Link from "next/link";
-import { listOrders, getOrder, cancelOrderItem, markOrderServed, billOrder, deleteOrder, updateOrderStatus, updateOrderItemStatus, type OrderResponse, type OrderItemResponse } from "@/lib/api/clientAdmin";
+import { listOrders, getOrder, cancelOrderItem, markOrderServed, billOrder, deleteOrder, voidOrder, updateOrderStatus, updateOrderItemStatus, type OrderResponse, type OrderItemResponse } from "@/lib/api/clientAdmin";
 import { useOutlet } from "@/contexts/OutletContext";
+import { printBillForOrder, printKotForOrder } from "@/lib/printOrder";
 import { getImageUrl } from "@/lib/api/clientAdmin";
 import Image from "next/image";
 import { DragDropContext, Droppable, Draggable, type DropResult } from "@hello-pangea/dnd";
@@ -98,12 +101,12 @@ function mapStatusToBackend(status: Exclude<OrderStatus, "All">): string {
 
 // Calculate progress percentage based on served items
 // Calculate progress percentage based on served items and order state
-function calculateProgress(items: OrderItemResponse[], orderStatus?: string | null, orderType?: string): number {
+function calculateProgress(items: OrderItemResponse[], orderStatus?: string | null, orderType?: string, kitchen = false): number {
   const sStatus = orderStatus ? orderStatus.toUpperCase() : "";
 
   // Force 100% if the order has reached its final logical state
-  if (orderType === "DINE_IN" && sStatus === "PAID") return 100;
-  if (orderType === "TAKEAWAY" && sStatus === "SERVED") return 100;
+  if ((orderType === "DINE_IN" || kitchen) && sStatus === "PAID") return 100;
+  if (orderType !== "DINE_IN" && !kitchen && sStatus === "SERVED") return 100;
 
   const activeItems = items.filter((item) => item.status !== "CANCELLED");
   if (activeItems.length === 0) return 0;
@@ -139,11 +142,11 @@ function formatOrderTime(dateString: string | null | undefined): string {
 }
 
 // Convert backend OrderResponse to frontend Order
-function mapOrderResponse(order: OrderResponse): Order {
+function mapOrderResponse(order: OrderResponse, kitchen = false): Order {
   const activeItems = order.items.filter((item) => item.status !== "CANCELLED");
 
   // Pass order status and type to ensure terminal states are handled
-  const progress = calculateProgress(order.items, order.status, order.orderType);
+  const progress = calculateProgress(order.items, order.status, order.orderType, kitchen);
 
   return {
     id: order.id,
@@ -193,36 +196,52 @@ export default function OrdersPage({
   loginPath?: string;
 }) {
   const router = useRouter();
-  const [activeStatus, setActiveStatus] = useState<OrderStatus>("All");
-  const [timeFilter, setTimeFilter] = useState("Today");
-  const [customStartDate, setCustomStartDate] = useState("");
-  const [customEndDate, setCustomEndDate] = useState("");
-  const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState("Latest Order");
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [activeStatus, setActiveStatus] = usePersistedState<OrderStatus>(`fg_orders:${basePath}:status`, "All");
+  const [timeFilter, setTimeFilter] = usePersistedState(`fg_orders:${basePath}:time`, "Today");
+  const [customStartDate, setCustomStartDate] = usePersistedState(`fg_orders:${basePath}:from`, "");
+  const [customEndDate, setCustomEndDate] = usePersistedState(`fg_orders:${basePath}:to`, "");
+  const [query, setQuery] = usePersistedState(`fg_orders:${basePath}:query`, "");
+  const [sortBy, setSortBy] = usePersistedState(`fg_orders:${basePath}:sort`, "Latest Order", { storage: "local" });
+  const [selectedOrderId, setSelectedOrderId] = usePersistedState<string | null>(`fg_orders:${basePath}:open`, null);
   const [orders, setOrders] = useState<OrderResponse[]>([]);
   const [selectedOrderResponse, setSelectedOrderResponse] = useState<OrderResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [autoRefresh, setAutoRefresh] = useState(false);
-  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set());
-  const [activeChannel, setActiveChannel] = useState<string>("All");
+  const [autoRefresh, setAutoRefresh] = usePersistedState(`fg_orders:${basePath}:auto`, false, { storage: "local" });
+  const [selectedOrderIds, setSelectedOrderIds] = usePersistedState<Set<string>>(`fg_orders:${basePath}:selected`, new Set(), { serialize: (v) => Array.from(v), deserialize: (r) => new Set(Array.isArray(r) ? (r as string[]) : []) });
+  const [activeChannel, setActiveChannel] = usePersistedState<string>(`fg_orders:${basePath}:channel`, "All");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [voidTargetId, setVoidTargetId] = useState<string | null>(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [voidBusy, setVoidBusy] = useState(false);
+  const [voidError, setVoidError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [viewMode, setViewMode] = useState<"grid" | "kanban">("grid");
-  const { selectedOutletId } = useOutlet();
+  const [viewMode, setViewMode] = usePersistedState<"grid" | "kanban">(`fg_orders:${basePath}:view`, "grid", { storage: "local" });
+  const { selectedOutletId, selectedOutlet, kotEnabled } = useOutlet();
+  // KOT outlets run every order type through the kitchen (Open -> Kitchen -> Served -> Billed -> Paid)
+  const kitchenFlow = (o: { type: string }): boolean => o.type === "Dine In" || kotEnabled;
 
   // Auth check
   useEffect(() => {
     const isClientAdmin = loginPath.includes('client-admin');
     const tokenKey = isClientAdmin ? "fg_client_admin_access_token" : "fg_staff_access_token";
-    const token = localStorage.getItem(tokenKey);
+    const token = sessionStorage.getItem(tokenKey);
     if (!token) {
       router.push(loginPath);
     }
   }, [router, loginPath]);
+
+  // Drop restored bulk selections that no longer exist in the loaded list (other date range, deleted, etc.)
+  useEffect(() => {
+    if (loading || orders.length === 0) return;
+    const ids = new Set(orders.map((o) => o.id));
+    setSelectedOrderIds((prev) => {
+      const next = new Set(Array.from(prev).filter((id) => ids.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [orders, loading, setSelectedOrderIds]);
 
   // Fetch orders function
   const fetchOrders = async (isRefresh = false) => {
@@ -337,12 +356,14 @@ export default function OrdersPage({
       } catch (err: any) {
         console.error("Failed to fetch order details:", err);
         setSelectedOrderResponse(null);
+        // A remembered order that can't be opened (deleted, other tenant) must not keep re-opening on every load
+        setSelectedOrderId(null);
       }
     }
     fetchOrderDetails();
   }, [selectedOrderId]);
 
-  const mappedOrders = useMemo(() => orders.map(mapOrderResponse), [orders]);
+  const mappedOrders = useMemo(() => orders.map((o) => mapOrderResponse(o, kotEnabled)), [orders, kotEnabled]);
 
   const selectedOrder = useMemo(() => mappedOrders.find((o) => o.id === selectedOrderId) ?? null, [mappedOrders, selectedOrderId]);
 
@@ -369,18 +390,18 @@ export default function OrdersPage({
     if (activeStatus !== "All") {
       result = result.filter(o => {
         if (activeStatus === "Preparation") {
-          return (o.type === "Dine In" && (o.status === "Open" || o.status === "KOT Sent")) ||
-            (o.type === "Take Away" && (o.status === "Paid" || o.status === "KOT Sent"));
+          return (kitchenFlow(o) && (o.status === "Open" || o.status === "KOT Sent")) ||
+            (!kitchenFlow(o) && (o.status === "Paid" || o.status === "KOT Sent"));
         }
         if (activeStatus === "Payment") {
-          return (o.type === "Dine In" && (o.status === "Served" || o.status === "Billed")) ||
-            (o.type === "Take Away" && (o.status === "Open" || o.status === "Billed"));
+          return (kitchenFlow(o) && (o.status === "Served" || o.status === "Billed")) ||
+            (!kitchenFlow(o) && (o.status === "Open" || o.status === "Billed"));
         }
         if (activeStatus === "Ready") {
-          return o.type === "Take Away" && o.status === "Served";
+          return !kitchenFlow(o) && o.status === "Served";
         }
         if (activeStatus === "Completed") {
-          return (o.type === "Dine In" && o.status === "Paid") || (o.type === "Take Away" && o.status === "Served");
+          return (kitchenFlow(o) && o.status === "Paid") || (!kitchenFlow(o) && o.status === "Served");
         }
         return o.status === activeStatus;
       });
@@ -406,22 +427,22 @@ export default function OrdersPage({
       if (status === "All") return filtered.length;
       if (status === "Preparation") {
         return filtered.filter(o => 
-          (o.type === "Dine In" && (o.status === "Open" || o.status === "KOT Sent")) ||
-          (o.type === "Take Away" && (o.status === "Paid" || o.status === "KOT Sent"))
+          (kitchenFlow(o) && (o.status === "Open" || o.status === "KOT Sent")) ||
+          (!kitchenFlow(o) && (o.status === "Paid" || o.status === "KOT Sent"))
         ).length;
       }
       if (status === "Payment") {
         return filtered.filter(o => 
-          (o.type === "Dine In" && (o.status === "Served" || o.status === "Billed")) ||
-          (o.type === "Take Away" && (o.status === "Open" || o.status === "Billed"))
+          (kitchenFlow(o) && (o.status === "Served" || o.status === "Billed")) ||
+          (!kitchenFlow(o) && (o.status === "Open" || o.status === "Billed"))
         ).length;
       }
       if (status === "Ready") {
-        return filtered.filter(o => o.type === "Take Away" && o.status === "Served").length;
+        return filtered.filter(o => !kitchenFlow(o) && o.status === "Served").length;
       }
       if (status === "Completed") {
         return filtered.filter(o => 
-          (o.type === "Dine In" && o.status === "Paid") || (o.type === "Take Away" && o.status === "Served")
+          (kitchenFlow(o) && o.status === "Paid") || (!kitchenFlow(o) && o.status === "Served")
         ).length;
       }
       return filtered.filter(o => o.status === status).length;
@@ -448,18 +469,18 @@ export default function OrdersPage({
       if (activeStatus === "All") return orders;
       return orders.filter(o => {
         if (activeStatus === "Preparation") {
-          return (o.type === "Dine In" && (o.status === "Open" || o.status === "KOT Sent")) ||
-            (o.type === "Take Away" && (o.status === "Paid" || o.status === "KOT Sent"));
+          return (kitchenFlow(o) && (o.status === "Open" || o.status === "KOT Sent")) ||
+            (!kitchenFlow(o) && (o.status === "Paid" || o.status === "KOT Sent"));
         }
         if (activeStatus === "Payment") {
-          return (o.type === "Dine In" && (o.status === "Served" || o.status === "Billed")) ||
-            (o.type === "Take Away" && (o.status === "Open" || o.status === "Billed"));
+          return (kitchenFlow(o) && (o.status === "Served" || o.status === "Billed")) ||
+            (!kitchenFlow(o) && (o.status === "Open" || o.status === "Billed"));
         }
         if (activeStatus === "Ready") {
-          return o.type === "Take Away" && o.status === "Served";
+          return !kitchenFlow(o) && o.status === "Served";
         }
         if (activeStatus === "Completed") {
-          return (o.type === "Dine In" && o.status === "Paid") || (o.type === "Take Away" && o.status === "Served");
+          return (kitchenFlow(o) && o.status === "Paid") || (!kitchenFlow(o) && o.status === "Served");
         }
         return o.status === activeStatus;
       });
@@ -492,7 +513,7 @@ export default function OrdersPage({
         setSelectedOrderResponse(orderData);
       }
     } catch (err: any) {
-      alert(err?.message || "Failed to cancel item");
+      dialog.alert(err?.message || "Failed to cancel item");
       console.error("Failed to cancel item:", err);
     } finally {
       setActionLoading(null);
@@ -508,9 +529,22 @@ export default function OrdersPage({
       setSelectedOrderResponse(orderData);
       await fetchOrders(true);
     } catch (err: any) {
-      alert(err?.message || "Failed to update item status");
+      dialog.alert(err?.message || "Failed to update item status");
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  // Prints after a successful status change; a printer problem never undoes the change, it just tells the cashier.
+  const printAfter = async (kind: "kot" | "bill", order: OrderResponse) => {
+    try {
+      if (kind === "kot") await printKotForOrder(order, { outletName: selectedOutlet?.name });
+      else await printBillForOrder(order, { outletName: selectedOutlet?.name });
+    } catch (e: any) {
+      dialog.alert(
+        `${kind === "kot" ? "The order was sent to the kitchen" : "The bill was generated"}, but it did not print: ${e?.message || "printer error"}\n` +
+        `Use ${kind === "kot" ? "Reprint KOT" : "Print bill"} in the order details once the printer is ready.`
+      );
     }
   };
 
@@ -528,7 +562,7 @@ export default function OrdersPage({
       // Close modal after marking as served
       setSelectedOrderId(null);
     } catch (err: any) {
-      alert(err?.message || "Failed to mark order as served");
+      dialog.alert(err?.message || "Failed to mark order as served");
       console.error("Failed to mark served:", err);
     } finally {
       setActionLoading(null);
@@ -539,7 +573,8 @@ export default function OrdersPage({
     if (!selectedOutletId) return;
     try {
       setActionLoading(`bill-${orderId}`);
-      await billOrder(orderId);
+      const billed = await billOrder(orderId);
+      if (kotEnabled) await printAfter("bill", billed);
       await fetchOrders(true);
       // Refresh selected order if it's the same
       if (selectedOrderId === orderId) {
@@ -547,7 +582,7 @@ export default function OrdersPage({
         setSelectedOrderResponse(orderData);
       }
     } catch (err: any) {
-      alert(err?.message || "Failed to bill order");
+      dialog.alert(err?.message || "Failed to bill order");
       console.error("Failed to bill order:", err);
     } finally {
       setActionLoading(null);
@@ -556,10 +591,26 @@ export default function OrdersPage({
 
   const handleStatusChange = async (orderId: string, newStatus: Exclude<OrderStatus, "All">) => {
     if (!selectedOutletId) return;
+    // Billing and payment have their own actions; the generic status endpoint only handles kitchen steps.
+    if (newStatus === "Billed") { await handleBillOrder(orderId); return; }
+    if (newStatus === "Paid") {
+      const target = orders.find((o) => o.id === orderId);
+      if (target?.status === "BILLED") {
+        router.push(`${basePath}/orders/new?step=4&orderId=${orderId}`);
+      } else {
+        dialog.alert("Bill the order first, then collect payment.");
+      }
+      return;
+    }
+    if (newStatus === "Open") {
+      dialog.alert("An order can't be moved back to Incoming once it has progressed.");
+      return;
+    }
     try {
       setActionLoading(`status-${orderId}`);
       const backendStatus = mapStatusToBackend(newStatus);
-      await updateOrderStatus(orderId, backendStatus);
+      const updated = await updateOrderStatus(orderId, backendStatus);
+      if (kotEnabled && newStatus === "KOT Sent") await printAfter("kot", updated);
       await fetchOrders(true);
       // Refresh selected order if it's the same
       if (selectedOrderId === orderId) {
@@ -567,10 +618,31 @@ export default function OrdersPage({
         setSelectedOrderResponse(orderData);
       }
     } catch (err: any) {
-      alert(err?.message || "Failed to update status");
+      dialog.alert(err?.message || "Failed to update status");
       console.error("Failed to update status:", err);
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleVoidOrder = async () => {
+    if (!voidTargetId) return;
+    if (!voidReason.trim()) { setVoidError("A reason is required"); return; }
+    try {
+      setVoidBusy(true);
+      setVoidError(null);
+      await voidOrder(voidTargetId, voidReason.trim());
+      const id = voidTargetId;
+      setVoidTargetId(null);
+      setVoidReason("");
+      await fetchOrders(true);
+      if (selectedOrderId === id) {
+        setSelectedOrderResponse(await getOrder(id));
+      }
+    } catch (err: any) {
+      setVoidError(err?.message || "Could not void the order");
+    } finally {
+      setVoidBusy(false);
     }
   };
 
@@ -599,35 +671,34 @@ export default function OrdersPage({
 
     try {
       setDeleting(true);
-      const deletePromises = Array.from(selectedOrderIds).map((orderId) =>
-        deleteOrder(orderId).catch((err) => {
-          console.error(`Failed to delete order ${orderId}:`, err);
-          return { error: err?.message || "Failed to delete", orderId };
-        })
+      const ids = Array.from(selectedOrderIds);
+      const results = await Promise.all(
+        ids.map((orderId) =>
+          deleteOrder(orderId)
+            .then(() => ({ orderId, error: null as string | null }))
+            .catch((err) => {
+              console.error(`Failed to delete order ${orderId}:`, err);
+              return { orderId, error: (err?.message as string) || "Failed to delete" };
+            })
+        )
       );
+      const errors = results.filter((r) => r.error);
 
-      const results = await Promise.allSettled(deletePromises);
-      const errors = results
-        .filter((r) => r.status === "rejected" || (r.status === "fulfilled" && r.value && "error" in r.value))
-        .map((r, idx) => {
-          const orderId = Array.from(selectedOrderIds)[idx];
-          if (r.status === "rejected") {
-            return { orderId, error: r.reason?.message || "Failed to delete" };
-          }
-          return r.value as { orderId: string; error: string };
-        });
-
+      // Always refresh: the orders that did delete are gone even if others failed
+      await fetchOrders(true);
       if (errors.length > 0) {
-        const errorMsg = errors.map((e) => `Order ${e.orderId.slice(0, 8)}: ${e.error}`).join("\n");
-        alert(`Some orders could not be deleted:\n${errorMsg}`);
+        // Keep only the failed ones selected so the user can see what is left
+        setSelectedOrderIds(new Set(errors.map((e) => e.orderId)));
+        setShowDeleteConfirm(false);
+        const deleted = results.length - errors.length;
+        const errorMsg = errors.map((e) => `#${e.orderId.slice(0, 8).toUpperCase()}: ${e.error}`).join("\n");
+        dialog.alert(`${deleted > 0 ? `${deleted} deleted. ` : ""}${errors.length} could not be deleted:\n${errorMsg}`, { title: "Some orders were not deleted", variant: "warning" });
       } else {
-        // Success - refresh orders
-        await fetchOrders(true);
         setSelectedOrderIds(new Set());
         setShowDeleteConfirm(false);
       }
     } catch (err: any) {
-      alert(err?.message || "Failed to delete orders");
+      dialog.alert(err?.message || "Failed to delete orders");
       console.error("Failed to delete orders:", err);
     } finally {
       setDeleting(false);
@@ -667,12 +738,12 @@ export default function OrdersPage({
 
   return (
     <div>
-      <div className={styles.page} style={{ padding: "24px 32px" }}>
+      <div className={clsx(styles.page, styles.pageWrap)}>
         <div style={{ marginBottom: 24 }}>
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 20, marginBottom: 20 }}>
+          <div className={styles.headerTopRow} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 20, marginBottom: 20 }}>
             <div>
               <h1 style={{
-                fontSize: 32,
+                fontSize: "clamp(22px, 5vw, 32px)",
                 fontWeight: 800,
                 margin: 0,
                 background: "var(--text-primary)",
@@ -682,12 +753,12 @@ export default function OrdersPage({
               }}>
                 Orders
               </h1>
-              <p style={{ margin: "8px 0 0", color: "var(--text-secondary)", fontSize: 15 }}>
+              <p className={styles.pageSubtitle} style={{ margin: "8px 0 0", color: "var(--text-secondary)", fontSize: 15 }}>
                 Manage and track all orders in real-time
               </p>
             </div>
 
-            <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <div className={styles.headerActionsRow}>
               {selectedOrderIds.size > 0 && (
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
@@ -727,6 +798,7 @@ export default function OrdersPage({
                 </button>
               )}
               <button
+                className={styles.iconToggleBtn}
                 onClick={() => setAutoRefresh(!autoRefresh)}
                 style={{
                   display: "flex",
@@ -745,10 +817,11 @@ export default function OrdersPage({
                 }}
                 title="Auto-refresh every 10 seconds"
               >
-                <Zap size={16} style={{ color: autoRefresh ? "var(--primary)" : "var(--text-secondary)" }} />
-                Auto-refresh
+                <Zap size={16} style={{ color: autoRefresh ? "var(--primary)" : "var(--text-secondary)", flexShrink: 0 }} />
+                <span className={styles.btnLabelText}>Auto-refresh</span>
               </button>
               <button
+                className={styles.iconToggleBtn}
                 onClick={() => fetchOrders(true)}
                 disabled={refreshing}
                 style={{
@@ -768,14 +841,15 @@ export default function OrdersPage({
                 }}
                 title="Refresh orders (Ctrl+R)"
               >
-                <RefreshCw size={16} style={{ animation: refreshing ? "spin 1s linear infinite" : "none" }} />
-                Refresh
+                <RefreshCw size={16} style={{ animation: refreshing ? "spin 1s linear infinite" : "none", flexShrink: 0 }} />
+                <span className={styles.btnLabelText}>Refresh</span>
               </button>
               <Link
                 href={`${basePath}/orders/new`}
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "center",
                   gap: 8,
                   padding: "12px 20px",
                   borderRadius: 14,
@@ -785,6 +859,7 @@ export default function OrdersPage({
                   fontSize: 14,
                   fontWeight: 700,
                   textDecoration: "none",
+                  whiteSpace: "nowrap",
                   boxShadow: "0 4px 14px rgba(139, 92, 246, 0.35)",
                   transition: "all 0.2s ease",
                 }}
@@ -965,7 +1040,7 @@ export default function OrdersPage({
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
+        <div className={styles.scrollRow}>
           {statusFilters.map((f) => {
             const isActive = f.value === activeStatus;
             const getStatusColor = (label: string) => {
@@ -1001,6 +1076,7 @@ export default function OrdersPage({
                   color: isActive ? colors.color : "var(--text-secondary)",
                   fontSize: 14,
                   fontWeight: 700,
+                  whiteSpace: "nowrap",
                   cursor: "pointer",
                   transition: "all 0.2s ease",
                   boxShadow: isActive ? "0 2px 8px rgba(0,0,0,0.08)" : "0 1px 3px rgba(0,0,0,0.04)",
@@ -1039,7 +1115,7 @@ export default function OrdersPage({
           })}
         </div>
         
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 24 }}>
+        <div className={styles.scrollRow}>
           {channelFilters.map((f) => {
             const isActive = f.id === activeChannel;
             const colors = {
@@ -1378,7 +1454,7 @@ export default function OrdersPage({
                               <FileText size={16} /> Order Details
                             </button>
                             <div style={{ display: "flex", gap: 10, width: "100%" }}>
-                              {order.type === "Dine In" ? (
+                              {kitchenFlow(order) ? (
                                 <>
                                   {order.status === "Open" && (
                                     <button
@@ -1478,6 +1554,50 @@ export default function OrdersPage({
                 onOrderClick={(id) => setSelectedOrderId(id)}
               />
             )}
+          </div>
+        )}
+
+        {/* Void order dialog */}
+        {voidTargetId && (
+          <div
+            style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3100, padding: 20 }}
+            onClick={() => !voidBusy && setVoidTargetId(null)}
+          >
+            <div
+              style={{ background: "var(--bg-surface)", borderRadius: 20, padding: 28, maxWidth: 440, width: "100%", border: "1px solid var(--border-light)" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 6, color: "var(--text-primary)" }}>Void this order?</div>
+              <div style={{ fontSize: 13.5, color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.5 }}>
+                The order is kept for the records, marked cancelled, and the reason is saved. Once the kitchen has it,
+                only a manager or admin can void it. Paid orders cannot be voided.
+              </div>
+              <input
+                autoFocus
+                placeholder="Reason (required) e.g. customer left, wrong order"
+                value={voidReason}
+                onChange={(e) => setVoidReason(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") handleVoidOrder(); }}
+                style={{ width: "100%", boxSizing: "border-box", padding: "12px", borderRadius: 10, border: "1px solid var(--component-border)", background: "var(--component-bg)", color: "var(--text-primary)" }}
+              />
+              {voidError && <div role="alert" style={{ marginTop: 10, fontSize: 13, color: "var(--danger)" }}>{voidError}</div>}
+              <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 16 }}>
+                <button
+                  onClick={() => setVoidTargetId(null)}
+                  disabled={voidBusy}
+                  style={{ padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-light)", background: "transparent", color: "var(--text-secondary)", fontWeight: 600, cursor: "pointer" }}
+                >
+                  Keep order
+                </button>
+                <button
+                  onClick={handleVoidOrder}
+                  disabled={voidBusy}
+                  style={{ padding: "10px 18px", borderRadius: 10, border: 0, background: "var(--danger)", color: "white", fontWeight: 700, cursor: "pointer" }}
+                >
+                  {voidBusy ? "Voiding…" : "Void order"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -1927,7 +2047,7 @@ export default function OrdersPage({
                     <Plus size={18} /> Add Items
                   </Link>
                   {/* Dynamically show buttons based on Order Flow */}
-                  {selectedOrder.type === "Dine In" ? (
+                  {kitchenFlow(selectedOrder) ? (
                     <>
                       {/* DINE_IN Flow: OPEN -> KOT_SENT -> SERVED -> BILLED -> PAID */}
                       {selectedOrder.status === "Open" && (
@@ -2019,6 +2139,42 @@ export default function OrdersPage({
                         </button>
                       )}
                     </>
+                  )}
+                  {kotEnabled && selectedOrderResponse && selectedOrder.status !== "Open" && selectedOrder.status !== "Cancelled" && (
+                    <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                      <button
+                        onClick={() => printAfter("kot", selectedOrderResponse)}
+                        style={{ flex: 1, padding: "11px 14px", borderRadius: 12, border: "1px solid var(--component-border)", background: "var(--bg-surface)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                      >
+                        <Printer size={16} /> Reprint KOT
+                      </button>
+                      {(selectedOrder.status === "Billed" || selectedOrder.status === "Paid") && (
+                        <button
+                          onClick={() => printAfter("bill", selectedOrderResponse)}
+                          style={{ flex: 1, padding: "11px 14px", borderRadius: 12, border: "1px solid var(--component-border)", background: "var(--bg-surface)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                        >
+                          <Printer size={16} /> Print bill
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {selectedOrder.status !== "Paid" && selectedOrder.status !== "Cancelled" && (
+                    <button
+                      onClick={() => { setVoidTargetId(selectedOrder.id); setVoidReason(""); setVoidError(null); }}
+                      style={{
+                        marginTop: 10,
+                        width: "100%",
+                        padding: "12px 16px",
+                        borderRadius: 12,
+                        border: "1px solid var(--danger)",
+                        background: "transparent",
+                        color: "var(--danger)",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Void order
+                    </button>
                   )}
                 </div>
               </div>

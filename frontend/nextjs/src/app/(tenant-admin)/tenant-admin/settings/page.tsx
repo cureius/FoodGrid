@@ -19,7 +19,7 @@ export default function SettingsPage() {
           <SettingsTab icon={Database} label="System & Data" />
         </div>
 
-        <div style={{ background: 'white', padding: '32px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
+        <div style={{ background: 'var(--bg-card)', padding: '32px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
           <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '24px' }}>Profile Settings</h3>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '600px' }}>
@@ -33,7 +33,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Default Currency</label>
-              <select style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-light)', background: 'white' }}>
+              <select style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-light)', background: 'var(--bg-card)' }}>
                  <option>INR (₹)</option>
                  <option>USD ($)</option>
                  <option>EUR (€)</option>

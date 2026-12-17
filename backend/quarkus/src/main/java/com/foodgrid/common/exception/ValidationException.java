@@ -73,6 +73,11 @@ public class ValidationException extends FoodGridException {
         return new ValidationException(ErrorCode.VAL_DATE_RANGE_INVALID, "End date must be after start date");
     }
 
+    public static ValidationException weakPassword() {
+        return new ValidationException(ErrorCode.VAL_WEAK_PASSWORD,
+            "Password must be at least 8 characters long");
+    }
+
     public static ValidationException withFieldErrors(final Map<String, String> errors) {
         return new ValidationException(ErrorCode.VAL_INVALID_INPUT, "Validation failed", errors);
     }
