@@ -36,8 +36,8 @@ public class OtpService {
   @ConfigProperty(name = "app.email.from-name", defaultValue = "FoodGrid")
   String fromName;
 
-  @ConfigProperty(name = "resend.api.key", defaultValue = "")
-  String resendApiKey;
+  @ConfigProperty(name = "resend.api.key")
+  java.util.Optional<String> resendApiKeyOpt;
 
   @ConfigProperty(name = "msg91.auth.key")
   java.util.Optional<String> msg91AuthKey;
@@ -76,12 +76,12 @@ public class OtpService {
         final String jsonBody = objectMapper.writeValueAsString(emailRequest);
 
         // Make HTTP request to Resend API using Java 11 HttpClient
-        if (resendApiKey == null || resendApiKey.isBlank()) {
+        if (resendApiKeyOpt.map(String::isBlank).orElse(true)) {
           throw new IllegalStateException("RESEND_API_KEY is not configured");
         }
         final HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
-                .header("Authorization", "Bearer " + resendApiKey)
+                .header("Authorization", "Bearer " + resendApiKeyOpt.get())
                 .header("Content-Type", "application/json")
                 .timeout(Duration.ofSeconds(30))
                 .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
@@ -124,12 +124,12 @@ public class OtpService {
 
         final String jsonBody = objectMapper.writeValueAsString(emailRequest);
 
-        if (resendApiKey == null || resendApiKey.isBlank()) {
+        if (resendApiKeyOpt.map(String::isBlank).orElse(true)) {
           throw new IllegalStateException("RESEND_API_KEY is not configured");
         }
         final HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
-                .header("Authorization", "Bearer " + resendApiKey)
+                .header("Authorization", "Bearer " + resendApiKeyOpt.get())
                 .header("Content-Type", "application/json")
                 .timeout(Duration.ofSeconds(30))
                 .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
