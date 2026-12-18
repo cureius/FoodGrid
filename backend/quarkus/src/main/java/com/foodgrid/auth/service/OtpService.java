@@ -36,7 +36,7 @@ public class OtpService {
   @ConfigProperty(name = "app.email.from-name", defaultValue = "FoodGrid")
   String fromName;
 
-  @ConfigProperty(name = "resend.api.key")
+  @ConfigProperty(name = "resend.api.key", defaultValue = "")
   String resendApiKey;
 
   @ConfigProperty(name = "msg91.auth.key")
@@ -76,6 +76,9 @@ public class OtpService {
         final String jsonBody = objectMapper.writeValueAsString(emailRequest);
 
         // Make HTTP request to Resend API using Java 11 HttpClient
+        if (resendApiKey == null || resendApiKey.isBlank()) {
+          throw new IllegalStateException("RESEND_API_KEY is not configured");
+        }
         final HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
                 .header("Authorization", "Bearer " + resendApiKey)
@@ -121,6 +124,9 @@ public class OtpService {
 
         final String jsonBody = objectMapper.writeValueAsString(emailRequest);
 
+        if (resendApiKey == null || resendApiKey.isBlank()) {
+          throw new IllegalStateException("RESEND_API_KEY is not configured");
+        }
         final HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
                 .header("Authorization", "Bearer " + resendApiKey)
