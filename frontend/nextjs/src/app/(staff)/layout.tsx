@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Navbar } from '@/components/ui/Navbar';
 import { StaffProvider } from '@/contexts/StaffContext';
 import { OutletProvider } from '@/contexts/OutletContext';
+import { OfflineProvider } from '@/lib/offline/OfflineProvider';
 
 export default function StaffRootLayout({
   children,
@@ -71,18 +72,21 @@ export default function StaffRootLayout({
     );
   }
 
-  // Login page doesn't need the navbar layout or context
+  // Login page doesn't need the navbar layout or context (it still needs the offline layer so
+  // changes saved while offline sync as soon as staff sign in again)
   if (isLoginPage) {
-    return <>{children}</>;
+    return <OfflineProvider>{children}</OfflineProvider>;
   }
 
   // All other pages get the navbar layout and staff context
   return (
-    <OutletProvider>
-      <StaffProvider>
-        <Navbar />
-        {children}
-      </StaffProvider>
-    </OutletProvider>
+    <OfflineProvider>
+      <OutletProvider>
+        <StaffProvider>
+          <Navbar />
+          {children}
+        </StaffProvider>
+      </OutletProvider>
+    </OfflineProvider>
   );
 }

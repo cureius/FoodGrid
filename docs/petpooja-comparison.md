@@ -2,7 +2,7 @@
 
 This file is the living record of how FoodGrid compares with Petpooja POS. **Update it whenever a feature is added, changed or fixed** (see `CLAUDE.md`).
 
-- **Last updated:** 2026-12-18 (KOT and bill printing flow)
+- **Last updated:** 2026-12-19 (offline mode for the staff POS)
 - **Evidence:** Petpooja's side comes from vendor pages, review sites and blogs (not hands-on). FoodGrid's side comes from the code (`frontend/nextjs`, `backend/quarkus`).
 - **Status key:** ✅ at parity or better · 🟡 partial · ❌ missing
 
@@ -28,6 +28,7 @@ This file is the living record of how FoodGrid compares with Petpooja POS. **Upd
 | 16 | Visual design | Dated, dense (reviewers) | CSS variables, dark mode in progress, responsive | 🟡 Room to lead |
 | 17 | Outlet service mode | Separate products per format: QSR, Cafe, Fine-dine (Petpooja's own site lists them as separate POS variants) | Per-outlet `service_mode` flag: `QSR`, `CAFE` (default), `FINE_DINE`. Set in the Outlets editor; drives `/pos` home, default order type and post-payment route | 🟡 First flows only; see notes |
 | 18 | Migration from Petpooja | Own onboarding and data import | **Menu CSV import** in Inventory → Menu → Import CSV: flexible column names, preview before saving, idempotent re-import (prices update, no duplicates) | 🟡 Menu only; no direct Excel (.xlsx), no customer, stock or order-history import |
+| 19 | Offline operation | Not covered by the original research (not verified) | **Staff POS keeps working without internet** (single device): menu, tables and orders are cached; new orders, add/cancel item, KOT status, serve, bill and CASH/CARD/UPI payments are saved on the device and replayed in order when the connection returns (idempotent client ids, no duplicates). App shell cached by a service worker. Status pill shows offline / syncing / needs attention. See notes | 🟡 Staff POS only; one device (no LAN sharing); admin, online payments, discounts, transfer/merge and void need internet; staff login needs internet |
 
 ## Implementation notes
 
@@ -74,6 +75,7 @@ Fixed:
 - **`/pos` running orders**: `GET /orders?active=true` returns every running order (no 200-order window, which could hide busy tables).
 - **QSR**: takeaway/delivery orders are sent to the kitchen automatically after payment, and the wizard then opens the next takeaway order straight on the menu. The `/pos` counter header shows order counts (running, in kitchen, ready, waiting payment) instead of table counts.
 - **Discounts** are cleared when items are added or removed (they are stored as an amount, so a percent discount would otherwise go stale); staff re-apply it on the new total.
+- **Offline mode (staff POS).** `src/lib/offline/*` wraps `window.fetch` for `/api/v1/*`: GETs are network-first and cached in IndexedDB (served from cache when offline, slow >6 s, or the server answers 5xx/429, which also covers Render cold starts and Cloudflare challenges). Whitelisted order mutations are applied to a local copy of the order, stored in an outbox and replayed in order (`sync.ts`) on `online`, tab focus and every 20 s. Order and order-item ids are generated on the client (`OrderCreateRequest.id` / `OrderAddItemRequest.id`, optional and validated as UUIDs) so a replay returns the existing record instead of duplicating; payments reuse the existing `Idempotency-Key`. A replay the server rejects is accepted if the server already shows the result (bill/serve/status/cancel item), otherwise it moves to "needs attention" with Retry/Discard and only blocks that order. 401 pauses sync and keeps the queue until staff sign in again; 5xx/429 retries with backoff. `public/sw.js` (production only) caches the build assets and the staff pages. Offline totals use the cached base price or order-type override and are provisional: the server recomputes on sync. Known limits: no sharing between devices while offline, so two devices can both open the same table (the second is rejected on sync); the staff token lives in `sessionStorage`, so closing the tab/browser while offline needs a login that is not possible offline; there are no order numbers for any order today.
 Still open: GST (tax is always 0), order/token numbers, empty orders created before items are chosen, items can still be added/cancelled on a BILLED order, items added after SERVED get no new kitchen ticket, per-order query cost in the list endpoints, external aggregator calls inside the DB transaction, no optimistic locking, no POS refunds.
 
 ## Migration friction: what a Petpooja customer needs
@@ -90,6 +92,7 @@ Still open: GST (tax is always 0), order/token numbers, empty orders created bef
 ## Backlog (from the comparison)
 **P0:** GST on bills (new, blocker for Indian outlets), order/token numbers, customer and opening-stock import (18), multi-round KOT with station routing and a real kitchen display (5), coupons, split bill and split payments (6, 7), refund and credit note (10), batch add-items and create-order-on-first-send (4).
 **P1:** shift open/close and day-end summary (11), push updates (15), reprint KOT/bill, quick hold and resume, keyboard shortcuts, real table sections (2).
+**P1 (offline):** keep the staff session across a browser restart while offline, share orders between devices on the same LAN, offline KDS, extend offline to discounts, transfer/merge and void (19).
 **P2:** broader reports (13), split large page files, captain handheld mode, customer-app and aggregator order-type pricing (1).
 
 ## Change log
@@ -121,3 +124,4 @@ Still open: GST (tax is always 0), order/token numbers, empty orders created bef
 | 2026-12-18 | Printing: BT-583 measured at 32 columns (58 mm class), so the default and stale 48 setting now resolve to 32; long outlet names, order type lines and rows wrap/truncate to the paper width instead of overflowing | KOT/printing |
 | 2026-12-18 | Menu step: square-image tall cards; Quick add is now a labelled on/off switch (state remembered) with a +1 flash on the card when an item is added | order entry |
 | 2026-12-18 | Orders kanban: columns share the full width equally (scroll only below a minimum) and are full-height drop zones; cards move instantly on drop and only return if the server refuses; removed the animation layer and CSS transform easing that made card text lag behind the card while dragging | orders board |
+| 2026-12-19 | Offline mode for the staff POS: fetch layer with IndexedDB cache and outbox, idempotent client-generated order/item ids on the backend, service worker app shell, sync status pill with retry/discard | 19 |
