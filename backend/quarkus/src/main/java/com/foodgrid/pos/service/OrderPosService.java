@@ -61,8 +61,20 @@ public class OrderPosService {
     final boolean isAdminAccess = claim("sessionId") == null;
     final ShiftSession ss = isAdminAccess ? null : activeSession();
 
+    // Offline-capable clients send their own order id; replaying the same create returns the existing order.
+    final String clientId = validClientId(req.id());
+    if (clientId != null) {
+      final Order existing = orderRepository.findByIdOptional(clientId).orElse(null);
+      if (existing != null) {
+        if (!guards.requireTenant().equals(existing.tenantId)) {
+          throw ValidationException.invalidInput("Order id is already in use");
+        }
+        return get(existing.id);
+      }
+    }
+
     final Order o = new Order();
-    o.id = Ids.uuid();
+    o.id = clientId != null ? clientId : Ids.uuid();
     o.outletId = outletId;
     o.tenantId = guards.requireTenant();
     o.deviceId = isAdminAccess ? "admin-device" : ss.deviceId;
@@ -89,7 +101,7 @@ public class OrderPosService {
     o.discountTotal = moneyZero();
     o.grandTotal = moneyZero();
     o.notes = req.notes();
-    o.createdAt = Instant.now();
+    o.createdAt = trustedClientTime(req.clientCreatedAt());
     o.updatedAt = Instant.now();
 
     orderRepository.persist(o);
@@ -101,6 +113,19 @@ public class OrderPosService {
   public OrderResponse addItem(final String orderId, final OrderAddItemRequest req) {
     appLogger.info(LOG, "Adding item %s to order %s, qty=%s", req.itemId(), orderId, req.qty());
     final Order o = getOrderForOutlet(orderId);
+
+    // Replay of an add-item the server already applied (offline client retrying after a lost response).
+    final String clientItemId = validClientId(req.id());
+    if (clientItemId != null) {
+      final OrderItem existing = orderItemRepository.findByIdOptional(clientItemId).orElse(null);
+      if (existing != null) {
+        if (!existing.orderId.equals(o.id)) {
+          throw ValidationException.invalidInput("Order item id is already in use");
+        }
+        return get(orderId);
+      }
+    }
+
     ensureCanEdit(o);
 
     if (req.qty().compareTo(BigDecimal.ZERO) <= 0) {
@@ -120,7 +145,7 @@ public class OrderPosService {
     final BigDecimal unitPrice = orderTypePricing.priceFor(mi, o.orderType);
 
     final OrderItem oi = new OrderItem();
-    oi.id = Ids.uuid();
+    oi.id = clientItemId != null ? clientItemId : Ids.uuid();
     oi.orderId = o.id;
     oi.itemId = mi.id;
     oi.itemName = mi.name;
@@ -730,6 +755,24 @@ public class OrderPosService {
     audit.record("ORDER_MERGED", target.outletId, "Order", target.id,
       "Order " + source.id + " merged into " + target.id);
     return get(targetOrderId);
+  }
+
+  /** Client-supplied ids must look like a UUID so they cannot be used to inject odd keys. */
+  private static String validClientId(final String id) {
+    if (id == null || id.isBlank()) return null;
+    if (!id.matches("^[0-9a-fA-F-]{36}$")) {
+      throw ValidationException.invalidFormat("id", "UUID");
+    }
+    return id.toLowerCase();
+  }
+
+  /** An offline client records when the order was really taken; accept it only if it is plausible. */
+  private static Instant trustedClientTime(final Instant clientTime) {
+    final Instant now = Instant.now();
+    if (clientTime == null || clientTime.isAfter(now) || clientTime.isBefore(now.minus(java.time.Duration.ofDays(7)))) {
+      return now;
+    }
+    return clientTime;
   }
 
   private void recomputeTotals(final Order o) {
