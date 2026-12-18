@@ -13,7 +13,6 @@ import { printBillForOrder, printKotForOrder } from "@/lib/printOrder";
 import { getImageUrl } from "@/lib/api/clientAdmin";
 import Image from "next/image";
 import { DragDropContext, Droppable, Draggable, type DropResult } from "@hello-pangea/dnd";
-import { motion, AnimatePresence } from "framer-motion";
 
 type OrderStatus = "All" | "Preparation" | "Payment" | "Ready" | "Completed" | "Cancelled" | "Open" | "KOT Sent" | "Served" | "Billed" | "Paid";
 
@@ -624,6 +623,25 @@ export default function OrdersPage({
       setActionLoading(null);
     }
   };
+
+  // Board drags move the card immediately; it only goes back if the server refuses the change.
+  const [boardOverride, setBoardOverride] = useState<Record<string, Exclude<OrderStatus, "All">>>({});
+  const handleBoardMove = async (orderId: string, newStatus: Exclude<OrderStatus, "All">) => {
+    const inPlace = newStatus === "KOT Sent" || newStatus === "Served" || newStatus === "Billed";
+    if (inPlace) setBoardOverride((p) => ({ ...p, [orderId]: newStatus }));
+    try {
+      await handleStatusChange(orderId, newStatus);
+    } finally {
+      setBoardOverride((p) => {
+        const { [orderId]: _drop, ...rest } = p;
+        return rest;
+      });
+    }
+  };
+  const boardOrders = useMemo(
+    () => filteredOrders.map((o) => (boardOverride[o.id] ? { ...o, status: boardOverride[o.id] } : o)),
+    [filteredOrders, boardOverride]
+  );
 
   const handleVoidOrder = async () => {
     if (!voidTargetId) return;
@@ -1549,8 +1567,8 @@ export default function OrdersPage({
               </>
             ) : (
               <KanbanView 
-                orders={filteredOrders} 
-                onStatusChange={handleStatusChange} 
+                orders={boardOrders} 
+                onStatusChange={handleBoardMove} 
                 onOrderClick={(id) => setSelectedOrderId(id)}
               />
             )}
@@ -2246,8 +2264,7 @@ function KanbanView({ orders, onStatusChange, onOrderClick }: { orders: Order[],
                     transition: "background 0.2s ease"
                   }}
                 >
-                  <AnimatePresence>
-                    {orders
+                  {orders
                       .filter((o) => o.status === col.id)
                       .map((order, index) => (
                         <Draggable key={order.id} draggableId={order.id} index={index}>
@@ -2259,13 +2276,7 @@ function KanbanView({ orders, onStatusChange, onOrderClick }: { orders: Order[],
                               className={`${styles.kanbanCard} ${snapshot.isDragging ? styles.kanbanCardDragging : ""}`}
                               onClick={() => onOrderClick(order.id)}
                             >
-                              <motion.div 
-                                layoutId={order.id}
-                                className={styles.kanbanCardContent}
-                                initial={{ opacity: 0, scale: 0.5 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.5 }}
-                              >
+                              <div className={styles.kanbanCardContent}>
                                 <div className={styles.cardHeader}>
                                   <span className={styles.orderId}>#{order.id.slice(-4).toUpperCase()}</span>
                                   <span className={styles.timeText}>{order.time.split(' ').slice(-2).join(' ')}</span>
@@ -2283,12 +2294,11 @@ function KanbanView({ orders, onStatusChange, onOrderClick }: { orders: Order[],
                                   <span className={styles.priceTag}>₹{order.total.toFixed(0)}</span>
                                   <span className={styles.tableTag}>{order.table}</span>
                                 </div>
-                              </motion.div>
+                              </div>
                             </div>
                           )}
                         </Draggable>
                       ))}
-                  </AnimatePresence>
                   {provided.placeholder}
                 </div>
               )}

@@ -833,8 +833,7 @@
   overflow-x: auto;
   padding: 8px 4px 24px 4px;
   min-height: calc(100vh - 300px);
-  align-items: flex-start;
-  scroll-behavior: smooth;
+  align-items: stretch;
 }
 
 .kanbanContainer::-webkit-scrollbar {
@@ -851,7 +850,9 @@
 }
 
 .kanbanColumn {
-  flex: 0 0 320px;
+  /* columns share the full width equally; they only scroll sideways below the minimum */
+  flex: 1 1 0;
+  min-width: 260px;
   background: var(--bg-secondary);
   border-radius: 16px;
   display: flex;
@@ -914,7 +915,8 @@
   box-shadow: 0 2px 4px rgba(0,0,0,0.04);
   border: 1px solid var(--component-border);
   cursor: grab;
-  transition: transform 0.1s ease, box-shadow 0.2s ease;
+  /* no transform transition: the drag library positions the card and any easing makes it lag */
+  transition: box-shadow 0.2s ease;
   user-select: none;
 }
 
@@ -923,8 +925,7 @@
 }
 
 .kanbanCardDragging {
-  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
-  transform: rotate(2deg) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.18);
   z-index: 1000;
 }
 
