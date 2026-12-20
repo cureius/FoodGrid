@@ -3,7 +3,7 @@
  * (Chrome / Edge on desktop). A paired Bluetooth printer shows up as a serial port, so no driver or
  * print dialog is involved: raw ESC/POS bytes go straight to the printer.
  */
-export type PrinterMode = "agent" | "thermal" | "browser";
+export type PrinterMode = "agent" | "thermal" | "rawbt" | "browser";
 /** colsSet: the width was chosen on purpose; otherwise a stale 48 from the old default is read as 32 */
 export type PrinterPrefs = { mode: PrinterMode; cols: 32 | 48; agentUrl: string; colsSet?: boolean };
 
@@ -117,4 +117,18 @@ export async function sendToAgent(bytes: Uint8Array, url = getPrinterPrefs().age
     const j = await r.json().catch(() => ({}));
     throw new Error(j.error ? `Printer: ${j.error}` : `The print agent returned ${r.status}`);
   }
+}
+
+// ---- RawBT (Android) -------------------------------------------------------------------------------
+// The RawBT app (ru.a402d.rawbtprinter) owns the Bluetooth link to the printer and keeps it alive, so this
+// works offline on Android. The ticket is handed to the app through an Android intent link.
+
+export const isAndroid = () => typeof navigator !== "undefined" && /android/i.test(navigator.userAgent);
+
+export function sendToRawBt(bytes: Uint8Array): void {
+  if (!isAndroid()) throw new Error("RawBT printing only works on Android. Pick another print mode on this device.");
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const b64 = btoa(bin);
+  window.location.href = `intent:base64,${b64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
 }

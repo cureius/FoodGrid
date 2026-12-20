@@ -1,5 +1,5 @@
 import { Ticket, wrap } from "./escpos";
-import { getPrinterPrefs, sendToAgent, sendToPrinter } from "./thermalPrinter";
+import { getPrinterPrefs, sendToAgent, sendToPrinter, sendToRawBt } from "./thermalPrinter";
 
 export type KotLine = { name: string; qty: number; note?: string | null };
 
@@ -91,6 +91,8 @@ export async function printKot(opts: KotInput): Promise<void> {
   const prefs = getPrinterPrefs();
   if (prefs.mode === "agent") {
     await sendToAgent(buildKotTicket(opts, prefs.cols), prefs.agentUrl);
+  } else if (prefs.mode === "rawbt") {
+    sendToRawBt(buildKotTicket(opts, prefs.cols));
   } else if (prefs.mode === "thermal") {
     await sendToPrinter(buildKotTicket(opts, prefs.cols));
   } else {
