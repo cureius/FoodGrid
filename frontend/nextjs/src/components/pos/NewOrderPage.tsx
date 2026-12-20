@@ -1,5 +1,6 @@
 "use client";
 
+import TablePicker from "./TablePicker";
 import { orderEntryExitPath } from "@/lib/navOrigin";
 import { dialog } from "@/lib/dialog";
 import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
@@ -897,8 +898,17 @@ export default function NewOrderPage({
         </button>
       </div>
 
+      {/* Step 1 on a dine-in outlet: pick the table like on the POS page; picking one moves on to the menu */}
+      {step === 1 && serviceMode === "FINE_DINE" && !currentOrder && selectedOutletId && (
+        <TablePicker
+          outletId={selectedOutletId}
+          onPickVacant={(tableId) => { setOrderType("DINE_IN"); setSelectedTableId(tableId); setStep(2); }}
+          onPickRunning={(orderId) => router.push(`${basePath}/orders/new?orderId=${orderId}&step=2`)}
+        />
+      )}
+
       {/* Step 1: Customer Information */}
-      {step === 1 && (
+      {step === 1 && !(serviceMode === "FINE_DINE" && !currentOrder) && (
         <div className={styles.centerStage} style={{ display: "flex", justifyContent: "center", ...(!isMobile ? { padding: "40px 20px" } : {}) }}>
           <div className={styles.orderInfoCard} style={{
             width: isMobile ? "100%" : "min(600px, 95vw)",

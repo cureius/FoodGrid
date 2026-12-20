@@ -30,7 +30,7 @@ public class AuthService {
   @Inject EmployeeCredentialRepository credentialRepository;
   @Inject EmployeeRoleRepository roleRepository;
 
-  @org.eclipse.microprofile.config.inject.ConfigProperty(name = "foodgrid.auth.enforce-device-outlet", defaultValue = "true")
+  @org.eclipse.microprofile.config.inject.ConfigProperty(name = "foodgrid.auth.enforce-device-outlet", defaultValue = "false")
   boolean enforceDeviceOutlet;
   @Inject ShiftRepository shiftRepository;
   @Inject ShiftSessionRepository sessionRepository;
@@ -102,7 +102,7 @@ public class AuthService {
 
   /**
    * A terminal (device code) is bound to one outlet. With {@code foodgrid.auth.enforce-device-outlet=true}
-   * (the default) a mismatch is rejected. With it set to false (env FOODGRID_ENFORCE_DEVICE_OUTLET=false)
+   * a mismatch is rejected. The default is false (env FOODGRID_ENFORCE_DEVICE_OUTLET=true turns it on):
    * the check is skipped and the device is re-bound to the employee's outlet.
    */
   private void ensureDeviceOutlet(final PosDevice device, final String outletId, final String event) {

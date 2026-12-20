@@ -1,0 +1,31 @@
+{
+  "name": "Old Monks' Cafe & Take-Away",
+  "shortName": "Old Monks",
+  "tagline": "Take-away Café",
+  "previousName": "Lt. Tapan Chowdhury Ave (previously Lake Avenue)",
+  "address": "40 Feet, Lt. Tapan Chowdhury Avenue (previously Lake Avenue), Borough 8, Lake Market Area, Kalighat, Kolkata 700026",
+  "city": "Kolkata",
+  "state": "West Bengal",
+  "country": "India",
+  "phone": "+91 81003 96767",
+  "timezone": "Asia/Kolkata",
+  "geo": {"lat": 22.5113945, "lng": 88.3488187},
+  "hours": "12:30 PM - 10:00 PM (daily, as listed on Zomato)",
+  "cuisines": ["Chinese", "Mughlai", "Rolls"],
+  "serviceModel": "Takeaway and delivery only, no seating",
+  "avgCost": "about 200 per order (Zomato); 450 for two (Justdial)",
+  "ratings": {"zomato_delivery": "4.1 (257)", "justdial": "4.1 (500)"},
+  "fssaiLicense": "22821040000880",
+  "instagram": "https://www.instagram.com/theoldmonkskolkata/",
+  "sources": {
+    "zomato": "https://www.zomato.com/kolkata/old-monks-lake-market-area",
+    "swiggy": "https://www.swiggy.com/city/kolkata/old-monks-lake-market-south-kolkata-rest455620",
+    "justdial": "https://www.justdial.com/Kolkata/Old-Monks-Cafe-Take-Away-Previously-Lt-Tapan-Chowdhury-Ave-Kalighat/033PXX33-XX33-220521102346-R5M5_BZDET",
+    "googleMaps": "https://www.google.com/maps/place/Old+Monks'+Cafe+%26+Take-Away/@22.5116242,88.3434099,15.13z"
+  },
+  "notes": [
+    "Menu prices are the Zomato delivery prices captured on 2026-12-20; dine-in/counter prices may differ.",
+    "Zomato's seasonal 'Pujo Menu' (58 duplicate items) was left out.",
+    "Photos belong to the restaurant/Swiggy/Zomato; use only with the owner's permission."
+  ]
+}
