@@ -81,6 +81,7 @@ public class OutletAdminService {
     o.timezone = req.timezone();
     applyServiceMode(o, req.serviceMode());
     if (req.kotEnabled() != null) o.kotEnabled = req.kotEnabled();
+    applyDefaultStaffPage(o, req.defaultStaffPage());
     o.status = req.status() != null ? Outlet.Status.valueOf(req.status()) : Outlet.Status.ACTIVE;
     outletRepository.persist(o);
     return toResponse(o);
@@ -105,6 +106,7 @@ public class OutletAdminService {
     o.timezone = req.timezone();
     applyServiceMode(o, req.serviceMode());
     if (req.kotEnabled() != null) o.kotEnabled = req.kotEnabled();
+    applyDefaultStaffPage(o, req.defaultStaffPage());
     if (req.status() != null) {
       o.status = Outlet.Status.valueOf(req.status());
     }
@@ -172,7 +174,20 @@ public class OutletAdminService {
     }
   }
 
+  /** Blank keeps the current value (DASHBOARD for new outlets); anything else must be a known page. */
+  private static void applyDefaultStaffPage(final Outlet o, final String value) {
+    if (value == null || value.isBlank()) {
+      if (o.defaultStaffPage == null) o.defaultStaffPage = Outlet.DefaultStaffPage.DASHBOARD;
+      return;
+    }
+    try {
+      o.defaultStaffPage = Outlet.DefaultStaffPage.valueOf(value.trim().toUpperCase());
+    } catch (final IllegalArgumentException ex) {
+      throw com.foodgrid.common.exception.ValidationException.invalidStatus(value, "DASHBOARD, POS, ORDERS, NEW_ORDER, TABLES, HISTORY, INVENTORY");
+    }
+  }
+
   private static OutletResponse toResponse(final Outlet o) {
-    return new OutletResponse(o.id, o.ownerId, o.name, o.timezone, o.status.name(), o.serviceMode == null ? "CAFE" : o.serviceMode.name(), o.kotEnabled);
+    return new OutletResponse(o.id, o.ownerId, o.name, o.timezone, o.status.name(), o.serviceMode == null ? "CAFE" : o.serviceMode.name(), o.kotEnabled, o.defaultStaffPage == null ? "DASHBOARD" : o.defaultStaffPage.name());
   }
 }

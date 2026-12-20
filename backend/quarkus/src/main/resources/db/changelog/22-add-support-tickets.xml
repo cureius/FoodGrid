@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+  <!-- Support desk: tickets raised by restaurant owners / POS staff and handled by the platform owner.
+       Additive only: two new tables, nothing existing is altered. -->
+  <changeSet id="22-create-support-tickets" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not><tableExists tableName="support_tickets"/></not>
+    </preConditions>
+    <createTable tableName="support_tickets">
+      <column name="id" type="VARCHAR(36)"><constraints primaryKey="true" nullable="false"/></column>
+      <!-- Human-friendly number shown to people, e.g. #1042 -->
+      <column name="ticket_no" type="BIGINT"><constraints nullable="false" unique="true" uniqueConstraintName="uq_support_ticket_no"/></column>
+      <column name="tenant_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+      <column name="outlet_id" type="VARCHAR(36)"/>
+      <column name="requester_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+      <column name="requester_type" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="requester_name" type="VARCHAR(120)"><constraints nullable="false"/></column>
+      <column name="requester_email" type="VARCHAR(190)"/>
+      <column name="requester_role" type="VARCHAR(40)"/>
+      <column name="subject" type="VARCHAR(200)"><constraints nullable="false"/></column>
+      <column name="description" type="LONGTEXT"><constraints nullable="false"/></column>
+      <column name="category" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="priority" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="status" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="assigned_to_id" type="VARCHAR(36)"/>
+      <column name="assigned_to_name" type="VARCHAR(120)"/>
+      <column name="page_url" type="VARCHAR(500)"/>
+      <column name="context_json" type="LONGTEXT"/>
+      <!-- Unread markers: requester_unread = the customer has an update to read; support_unread = the platform team has -->
+      <column name="requester_unread" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+      <column name="support_unread" type="BOOLEAN" defaultValueBoolean="true"><constraints nullable="false"/></column>
+      <column name="created_at" type="DATETIME"/>
+      <column name="updated_at" type="DATETIME"/>
+      <column name="last_activity_at" type="DATETIME"/>
+      <column name="first_response_at" type="DATETIME"/>
+      <column name="resolved_at" type="DATETIME"/>
+    </createTable>
+    <createIndex tableName="support_tickets" indexName="idx_support_tickets_tenant"><column name="tenant_id"/></createIndex>
+    <createIndex tableName="support_tickets" indexName="idx_support_tickets_requester"><column name="requester_id"/></createIndex>
+    <createIndex tableName="support_tickets" indexName="idx_support_tickets_status"><column name="status"/></createIndex>
+    <createIndex tableName="support_tickets" indexName="idx_support_tickets_activity"><column name="last_activity_at"/></createIndex>
+  </changeSet>
+
+  <changeSet id="22-create-support-messages" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not><tableExists tableName="support_messages"/></not>
+    </preConditions>
+    <createTable tableName="support_messages">
+      <column name="id" type="VARCHAR(36)"><constraints primaryKey="true" nullable="false"/></column>
+      <column name="ticket_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+      <!-- CUSTOMER | SUPPORT | SYSTEM -->
+      <column name="author_type" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="author_id" type="VARCHAR(36)"/>
+      <column name="author_name" type="VARCHAR(120)"><constraints nullable="false"/></column>
+      <column name="body" type="LONGTEXT"><constraints nullable="false"/></column>
+      <!-- Internal notes are only ever shown to the platform team -->
+      <column name="internal_note" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+      <column name="created_at" type="DATETIME"/>
+    </createTable>
+    <createIndex tableName="support_messages" indexName="idx_support_messages_ticket"><column name="ticket_id"/></createIndex>
+  </changeSet>
+</databaseChangeLog>

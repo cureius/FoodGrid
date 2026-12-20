@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import ClientAdminLayout from '@/components/layout/ClientAdminLayout';
 import { isClientAdminToken } from '@/lib/utils/admin';
 import { OutletProvider } from '@/contexts/OutletContext';
+import { useRememberOrigin } from '@/lib/navOrigin';
 
 export default function ClientAdminRootLayout({
   children,
@@ -12,6 +13,7 @@ export default function ClientAdminRootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  useRememberOrigin();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   
   // Don't show sidebar on login page

@@ -28,7 +28,7 @@ public record LoginResponse(
       accessToken,
       refreshToken,
       new EmployeeDto(e.id, e.displayName, roles),
-      new OutletDto(o.id, o.name, o.timezone, o.serviceMode == null ? "CAFE" : o.serviceMode.name(), o.kotEnabled),
+      new OutletDto(o.id, o.name, o.timezone, o.serviceMode == null ? "CAFE" : o.serviceMode.name(), o.kotEnabled, o.defaultStaffPage == null ? "DASHBOARD" : o.defaultStaffPage.name()),
       new ShiftDto(s.id, s.status.name(), s.startedAt.toInstant().toString()),
       new SessionDto(sess.id, sess.deviceId, sess.createdAt.toInstant().toString())
     );

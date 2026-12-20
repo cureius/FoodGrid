@@ -94,7 +94,7 @@ public class AuthService {
       .toList();
 
     return new LoginContextResponse(
-      new OutletDto(outlet.id, outlet.name, outlet.timezone, outlet.serviceMode == null ? "CAFE" : outlet.serviceMode.name(), outlet.kotEnabled),
+      new OutletDto(outlet.id, outlet.name, outlet.timezone, outlet.serviceMode == null ? "CAFE" : outlet.serviceMode.name(), outlet.kotEnabled, outlet.defaultStaffPage == null ? "DASHBOARD" : outlet.defaultStaffPage.name()),
       employees,
       employee.id
     );

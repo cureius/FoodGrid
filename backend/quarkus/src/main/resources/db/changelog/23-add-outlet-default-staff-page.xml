@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+  <!-- Additive: one new column with a default. Existing outlets keep landing on the dashboard after staff login. -->
+  <changeSet id="23-add-outlet-default-staff-page" author="foodgrid">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="outlets" columnName="default_staff_page"/>
+      </not>
+    </preConditions>
+    <addColumn tableName="outlets">
+      <column name="default_staff_page" type="VARCHAR(30)" defaultValue="DASHBOARD">
+        <constraints nullable="false"/>
+      </column>
+    </addColumn>
+  </changeSet>
+</databaseChangeLog>

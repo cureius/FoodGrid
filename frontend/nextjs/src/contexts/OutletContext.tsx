@@ -10,6 +10,7 @@ interface Outlet {
   status?: string;
   serviceMode?: 'QSR' | 'CAFE' | 'FINE_DINE';
   kotEnabled?: boolean;
+  defaultStaffPage?: string;
 }
 
 interface OutletContextType {

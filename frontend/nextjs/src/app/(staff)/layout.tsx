@@ -6,6 +6,7 @@ import { Navbar } from '@/components/ui/Navbar';
 import { StaffProvider } from '@/contexts/StaffContext';
 import { OutletProvider } from '@/contexts/OutletContext';
 import { OfflineProvider } from '@/lib/offline/OfflineProvider';
+import { useRememberOrigin } from '@/lib/navOrigin';
 
 export default function StaffRootLayout({
   children,
@@ -13,6 +14,7 @@ export default function StaffRootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  useRememberOrigin();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
 
   // Don't require auth on login page
