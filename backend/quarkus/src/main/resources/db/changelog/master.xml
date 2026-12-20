@@ -32,4 +32,6 @@
   <include file="db/changelog/19-add-outlet-service-mode.xml"/>
   <include file="db/changelog/20-add-floor-plans.xml"/>
   <include file="db/changelog/21-add-outlet-kot-enabled.xml"/>
+  <include file="db/changelog/22-add-support-tickets.xml"/>
+  <include file="db/changelog/23-add-outlet-default-staff-page.xml"/>
 </databaseChangeLog>

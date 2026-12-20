@@ -9,6 +9,7 @@ import {
   type OutletUpsertInput,
   SERVICE_MODES,
 } from "@/lib/api/clientAdmin";
+import { DEFAULT_STAFF_PAGES } from "@/lib/staffHome";
 import {
   Store,
   Plus,
@@ -111,6 +112,7 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
     status: "ACTIVE",
     serviceMode: "CAFE",
     kotEnabled: false,
+    defaultStaffPage: "DASHBOARD",
   };
 
   const [form, setForm] = useState<OutletUpsertInput>(emptyForm);
@@ -158,6 +160,7 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
         status: outlet.status,
         serviceMode: outlet.serviceMode ?? "CAFE",
         kotEnabled: outlet.kotEnabled === true,
+        defaultStaffPage: outlet.defaultStaffPage ?? "DASHBOARD",
       });
     } else {
       const ownerId = getUserIdFromToken(tokenKey);
@@ -813,6 +816,42 @@ export default function OutletsPage({ loginPath = "/client-admin/login" }: { log
                   </span>
                 </span>
               </label>
+
+              <div style={{ marginBottom: 20 }}>
+                <label
+                  htmlFor="default-staff-page"
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "var(--text-primary)",
+                    marginBottom: 8,
+                  }}
+                >
+                  Staff landing page
+                </label>
+                <select
+                  id="default-staff-page"
+                  value={form.defaultStaffPage ?? "DASHBOARD"}
+                  onChange={(e) => setForm((f) => ({ ...f, defaultStaffPage: e.target.value as OutletUpsertInput["defaultStaffPage"] }))}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: "1px solid var(--component-border)",
+                    background: "var(--component-bg)",
+                    color: "var(--text-primary)",
+                    fontSize: 14,
+                  }}
+                >
+                  {DEFAULT_STAFF_PAGES.map((p) => (
+                    <option key={p.value} value={p.value}>{p.label}</option>
+                  ))}
+                </select>
+                <div style={{ marginTop: 6, fontSize: 12, color: "var(--text-secondary)" }}>
+                  {DEFAULT_STAFF_PAGES.find((p) => p.value === (form.defaultStaffPage ?? "DASHBOARD"))?.hint} Staff see this page right after they sign in to this outlet.
+                </div>
+              </div>
 
               <div style={{ marginBottom: 20 }}>
                 <label style={{

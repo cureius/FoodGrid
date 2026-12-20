@@ -1,4 +1,5 @@
 import { handleUnauthorized } from "./common";
+import type { DefaultStaffPage } from "../staffHome";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 /**
@@ -108,6 +109,8 @@ export type OutletUpsertInput = {
   serviceMode?: ServiceMode;
   /** Kitchen order tickets: dine-in orders are sent to the kitchen and a KOT is printed */
   kotEnabled?: boolean;
+  /** Page staff land on after signing in at this outlet */
+  defaultStaffPage?: DefaultStaffPage;
 };
 
 export function listOutlets() {

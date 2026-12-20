@@ -15,10 +15,12 @@ import {
   FileText,
   Bell,
   Wallet,
-  Target
+  Target,
+  LifeBuoy
 } from 'lucide-react';
 import styles from './TenantAdminSidebar.module.css';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { useSupportUnread } from '@/hooks/useSupportUnread';
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/tenant-admin' },
@@ -30,12 +32,14 @@ const navItems = [
   { icon: BarChart3, label: 'Analytics', href: '/tenant-admin/analytics' },
   { icon: FileText, label: 'Reports', href: '/tenant-admin/reports' },
   { icon: Bell, label: 'Notifications', href: '/tenant-admin/notifications' },
+  { icon: LifeBuoy, label: 'Support', href: '/tenant-admin/support' },
   { icon: Settings, label: 'Settings', href: '/tenant-admin/settings' },
 ];
 
 const TenantAdminSidebar = () => {
   const pathname = usePathname();
   const router = useRouter();
+  const supportUnread = useSupportUnread('platform');
 
   const handleLogout = () => {
     sessionStorage.removeItem('fg_tenant_admin_access_token');
@@ -103,6 +107,9 @@ const TenantAdminSidebar = () => {
             >
               <item.icon className={styles.navIcon} size={20} strokeWidth={isActive(item.href) ? 2.5 : 2} />
               <span>{item.label}</span>
+              {item.href === '/tenant-admin/support' && supportUnread > 0 && (
+                <span style={{ marginLeft: 'auto', background: '#ef4444', color: '#fff', borderRadius: 999, fontSize: 11, fontWeight: 700, padding: '1px 7px' }}>{supportUnread}</span>
+              )}
             </Link>
           ))}
         </div>

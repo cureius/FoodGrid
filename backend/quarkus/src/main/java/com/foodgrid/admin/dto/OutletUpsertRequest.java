@@ -8,5 +8,6 @@ public record OutletUpsertRequest(
   @NotBlank String timezone,
   String status,
   String serviceMode,
-  Boolean kotEnabled
+  Boolean kotEnabled,
+  String defaultStaffPage
 ) {}

@@ -1,5 +1,6 @@
 "use client";
 
+import { orderEntryExitPath } from "@/lib/navOrigin";
 import { dialog } from "@/lib/dialog";
 import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import styles from "./NewOrder.module.css";
@@ -191,7 +192,7 @@ export default function NewOrderPage({
           setOrderNotes(order.notes || "");
         } catch (err) {
           console.error("Failed to load existing order:", err);
-          router.push(`${basePath}/orders`);
+          router.push(orderEntryExitPath(basePath));
         } finally {
           setLoadingOrder(false);
         }
@@ -333,7 +334,8 @@ export default function NewOrderPage({
   const total = useMemo(() => Math.max(0, subTotal + tax - discountAmount), [subTotal, tax, discountAmount]);
 
   const canContinueFromStep1 = orderType && (orderType !== "DINE_IN" || selectedTableId);
-  const canContinueFromStep2 = cart.length > 0;
+  const hasExistingItems = !!currentOrder && visibleItems.length > 0;
+  const canContinueFromStep2 = cart.length > 0 || hasExistingItems;
 
   const [removingItemId, setRemovingItemId] = useState<string | null>(null);
   const handleRemoveExistingItem = async (itemId: string) => {
@@ -512,7 +514,8 @@ export default function NewOrderPage({
   // Dine-in orders go to the kitchen from OPEN; takeaway/delivery can only be sent after payment
   // KOT outlets run every order type through the kitchen: create -> Print KOT -> serve -> bill & print -> pay
   const sendsKot = kotEnabled;
-  const proceedLabel = sendsKot ? "Print KOT" : currentOrder ? "Continue to Summary" : "Create order";
+  const justReview = cart.length === 0 && hasExistingItems; // nothing new to send: just move on to billing
+  const proceedLabel = justReview ? "Continue to Review" : sendsKot ? "Print KOT" : currentOrder ? "Continue to Summary" : "Create order";
 
   const [reprinting, setReprinting] = useState(false);
   const reprintKot = async () => {
@@ -558,6 +561,7 @@ export default function NewOrderPage({
   ) : null;
 
   const handleProceedToSummary = async () => {
+    if (cart.length === 0 && hasExistingItems) { setStep(3); return; }
     if (!selectedOutletId || cart.length === 0) return;
 
     // Choosing a printer needs a fresh click, so do it before any network call
@@ -735,7 +739,7 @@ export default function NewOrderPage({
           // Counter flow: open the next takeaway order straight on the menu, like "+ New order" on /pos.
           router.replace(`${basePath}/orders/new?orderType=TAKEAWAY&step=2`);
         } else {
-          router.push(`${basePath}/orders`);
+          router.push(orderEntryExitPath(basePath));
         }
       }
     } catch (err: any) {
@@ -772,7 +776,7 @@ export default function NewOrderPage({
             if (status.transactionStatus === "CAPTURED" || status.orderStatus === "PAID") {
               // Payment successful
               dialog.alert("Payment successful!");
-              router.push(`${basePath}/orders`);
+              router.push(orderEntryExitPath(basePath));
             } else {
               // Payment failed
               dialog.alert("Payment failed. Please try again.");
@@ -855,7 +859,7 @@ export default function NewOrderPage({
           className={styles.backBtn}
           onClick={() => {
             if (step > 1) setStep((s) => (s - 1) as 1 | 2 | 3 | 4);
-            else router.push(`${basePath}/orders`);
+            else router.push(orderEntryExitPath(basePath));
           }}
           aria-label="Back"
         >
@@ -888,7 +892,7 @@ export default function NewOrderPage({
           })}
         </div>
 
-        <button className={styles.closeBtn} onClick={() => router.push(`${basePath}/orders`)} aria-label="Close">
+        <button className={styles.closeBtn} onClick={() => router.push(orderEntryExitPath(basePath))} aria-label="Close">
           <X size={18} />
         </button>
       </div>
@@ -1635,7 +1639,7 @@ export default function NewOrderPage({
                 </>
               ) : (
                 <>
-                  {proceedLabel} {sendsKot ? <Printer size={18} /> : <ArrowRight size={18} />}
+                  {proceedLabel} {sendsKot && !justReview ? <Printer size={18} /> : <ArrowRight size={18} />}
                 </>
               )}
             </button>
@@ -1886,7 +1890,7 @@ export default function NewOrderPage({
                     {creatingOrder || addingItems ? (
                       <><Loader2 size={18} className="animate-spin" /> Processing...</>
                     ) : (
-                      <>{proceedLabel} {sendsKot ? <Printer size={18} /> : <ArrowRight size={18} />}</>
+                      <>{proceedLabel} {sendsKot && !justReview ? <Printer size={18} /> : <ArrowRight size={18} />}</>
                     )}
                   </button>
                   {sendsKot && <div style={{ textAlign: "center" }}><KotPrinterSettings outletName={selectedOutlet?.name} /></div>}

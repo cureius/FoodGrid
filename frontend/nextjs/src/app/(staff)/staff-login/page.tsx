@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getLoginContext, loginWithEmail } from "@/lib/api/auth";
+import { staffHomePath, storedStaffHomePath } from "@/lib/staffHome";
 import { Mail, Lock, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 
 // Device identity is intentionally kept in localStorage, not sessionStorage:
@@ -33,7 +34,7 @@ export default function StaffLoginPage() {
     // Check if already logged in
     const token = typeof window !== "undefined" ? sessionStorage.getItem("fg_staff_access_token") : null;
     if (token) {
-      router.push("/dashboard");
+      router.push(storedStaffHomePath());
       return;
     }
 
@@ -112,7 +113,7 @@ export default function StaffLoginPage() {
         
         // Small delay to show success message
         setTimeout(() => {
-          router.push("/dashboard");
+          router.push(staffHomePath(loginResponse.outlet?.defaultStaffPage));
           router.refresh();
         }, 500);
       } else {

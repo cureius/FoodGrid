@@ -34,6 +34,22 @@ public class Outlet extends PanacheEntityBase {
   @Column(name = "kot_enabled", nullable = false)
   public boolean kotEnabled = false;
 
+  /** Page staff land on right after signing in at this outlet. */
+  @Enumerated(EnumType.STRING)
+  @Column(name = "default_staff_page", nullable = false, length = 30)
+  public DefaultStaffPage defaultStaffPage = DefaultStaffPage.DASHBOARD;
+
+  /** Staff-app pages an outlet can pick as its landing page (the frontend maps each to a route). */
+  public enum DefaultStaffPage {
+    DASHBOARD,
+    POS,
+    ORDERS,
+    NEW_ORDER,
+    TABLES,
+    HISTORY,
+    INVENTORY
+  }
+
   /** How the outlet serves guests; drives POS flows (counter-first vs table-first). */
   public enum ServiceMode {
     QSR,
