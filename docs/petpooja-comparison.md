@@ -2,7 +2,7 @@
 
 This file is the living record of how FoodGrid compares with Petpooja POS. **Update it whenever a feature is added, changed or fixed** (see `CLAUDE.md`).
 
-- **Last updated:** 2026-12-19 (table picker grid + floor view)
+- **Last updated:** 2026-12-20 (RawBT Android printing)
 - **Evidence:** Petpooja's side comes from vendor pages, review sites and blogs (not hands-on). FoodGrid's side comes from the code (`frontend/nextjs`, `backend/quarkus`).
 - **Status key:** ✅ at parity or better · 🟡 partial · ❌ missing
 
@@ -119,6 +119,7 @@ Still open: GST (tax is always 0), order/token numbers, empty orders created bef
 | 2026-12-17 | Per-outlet `kotEnabled` flag (migration 21, Outlets form checkbox). Menu-step button now reads "Create order" for a new order, "Print KOT" for dine-in when KOT is on: creates the order, moves it to KOT_SENT and prints a kitchen ticket (table, items, time); later rounds on the same order print only the new items. Takeaway/delivery still send KOT after payment (not printed yet) | 5, 4 |
 | 2026-12-17 | KOT printing to a USB/Bluetooth thermal printer straight from the browser (Web Serial + ESC/POS, 58/80 mm, chunked for Bluetooth buffers), Printer settings dialog (choose printer, paper width, test print, browser-print fallback) and a Reprint KOT button on the order summary. Hardware test inconclusive so far (see notes) | 5 |
 | 2026-12-17 | Printer reliability: new local print agent (`tools/printer-agent`, Swift/IOBluetooth) that holds the Bluetooth link to the thermal printer, keeps it awake and auto-reconnects; web app gets a "Print agent" mode in Printer settings with live connection status. Fixes the printer silently dropping between prints | 5 |
+| 2026-12-20 | Android Bluetooth printing: new "Android (RawBT)" print mode hands KOT/bill ESC/POS bytes to the RawBT app via an intent link; RawBT holds the Bluetooth link, so it survives drops and works offline. iPhone still unsupported (needs BLE printer + native wrapper) | 5 |
 | 2026-12-17 | Order entry (menu step) speed-up: tap-anywhere-to-add cards with in-cart quantity badge and +/- stepper, 2x denser grid, Enter-adds-top-match search with Esc to clear and `/` to focus, compact cart rows with inline stepper (minus at 1 removes), editable per-line kitchen notes, lines merge by item + note; fixed the "..." custom-quantity button that never opened the modal | order entry |
 | 2026-12-17 | Order flow redesign end to end: numbered step header (done steps show choices, clickable back), cart footer/Create-order always in view, Review as items + sticky bill (collapsible discount, add-more-items), Payment with method tiles, cash received with quick amounts and change due (short-by guard), full-width collect button | order entry |
 | 2026-12-17 | Orders board fix: dragging/selecting Billed now calls the bill action (was rejected by the kitchen-only status endpoint), Paid opens the payment step for billed orders, moving back to Incoming is refused with a message | orders board |

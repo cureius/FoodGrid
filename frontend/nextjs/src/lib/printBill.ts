@@ -1,6 +1,6 @@
 import { Ticket, wrap } from "./escpos";
 import { esc, printHtmlInFrame, stamp } from "./printKot";
-import { getPrinterPrefs, sendToAgent, sendToPrinter } from "./thermalPrinter";
+import { getPrinterPrefs, sendToAgent, sendToPrinter, sendToRawBt } from "./thermalPrinter";
 
 export type BillLine = { name: string; qty: number; unitPrice: number; lineTotal: number };
 
@@ -76,6 +76,7 @@ export async function printBill(b: BillInput): Promise<void> {
   if (typeof document === "undefined" || b.lines.length === 0) return;
   const prefs = getPrinterPrefs();
   if (prefs.mode === "agent") await sendToAgent(buildBillTicket(b, prefs.cols), prefs.agentUrl);
+  else if (prefs.mode === "rawbt") sendToRawBt(buildBillTicket(b, prefs.cols));
   else if (prefs.mode === "thermal") await sendToPrinter(buildBillTicket(b, prefs.cols));
   else printHtmlInFrame(billHtml(b));
 }

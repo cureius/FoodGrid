@@ -80,8 +80,8 @@ export default function KotPrinterSettings({ outletName, label = "Printer settin
               <button type="button" aria-label="Close" onClick={() => setOpen(false)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--text-secondary)" }}><X size={18} /></button>
             </div>
 
-            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-              {([["agent", "Print agent", "Recommended: stays connected"], ["thermal", "Direct (USB)", "Chrome serial port"], ["browser", "Browser print", "System print dialog"]] as [PrinterMode, string, string][]).map(([m, t, d]) => (
+            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
+              {([["agent", "Print agent", "Recommended: stays connected"], ["rawbt", "Android (RawBT)", "Bluetooth, works offline"], ["thermal", "Direct (USB)", "Chrome serial port"], ["browser", "Browser print", "System print dialog"]] as [PrinterMode, string, string][]).map(([m, t, d]) => (
                 <button key={m} type="button" style={chip(prefs.mode === m)} onClick={() => update({ mode: m })}>
                   <div style={{ fontWeight: 700, fontSize: 13 }}>{t}</div>
                   <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>{d}</div>
@@ -102,6 +102,23 @@ export default function KotPrinterSettings({ outletName, label = "Printer settin
                 )}
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 13, color: "var(--text-primary)", fontWeight: 600 }}>Paper width</span>
+                  {([[32, "58 mm (32 col)"], [48, "80 mm (48 col)"]] as [32 | 48, string][]).map(([c, l]) => (
+                    <button key={c} type="button" onClick={() => update({ cols: c })} style={{ ...btn, borderColor: prefs.cols === c ? "var(--primary)" : "var(--component-border)", background: prefs.cols === c ? "var(--primary-light)" : "var(--bg-surface)" }}>{l}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {prefs.mode === "rawbt" && (
+              <div style={{ display: "grid", gap: 10, marginBottom: 14, fontSize: 13, color: "var(--text-primary)" }}>
+                <ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>
+                  <li>Install <b>RawBT</b> from the Play Store.</li>
+                  <li>Pair the printer in Android Bluetooth settings.</li>
+                  <li>In RawBT, choose the printer (Bluetooth) and turn on auto-print / "Print without confirmation".</li>
+                  <li>Press Test print. RawBT keeps the link alive and needs no internet.</li>
+                </ol>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{ fontWeight: 600 }}>Paper width</span>
                   {([[32, "58 mm (32 col)"], [48, "80 mm (48 col)"]] as [32 | 48, string][]).map(([c, l]) => (
                     <button key={c} type="button" onClick={() => update({ cols: c })} style={{ ...btn, borderColor: prefs.cols === c ? "var(--primary)" : "var(--component-border)", background: prefs.cols === c ? "var(--primary-light)" : "var(--bg-surface)" }}>{l}</button>
                   ))}
