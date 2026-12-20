@@ -2,7 +2,7 @@
 
 This file is the living record of how FoodGrid compares with Petpooja POS. **Update it whenever a feature is added, changed or fixed** (see `CLAUDE.md`).
 
-- **Last updated:** 2026-12-19 (order entry exits back to the originating page)
+- **Last updated:** 2026-12-19 (table picker grid + floor view)
 - **Evidence:** Petpooja's side comes from vendor pages, review sites and blogs (not hands-on). FoodGrid's side comes from the code (`frontend/nextjs`, `backend/quarkus`).
 - **Status key:** ✅ at parity or better · 🟡 partial · ❌ missing
 
@@ -130,3 +130,5 @@ Still open: GST (tax is always 0), order/token numbers, empty orders created bef
 | 2026-12-19 | Per-outlet staff landing page: migration 23, outlet API/login response field, selector in the Outlets editor, staff login redirect | 20 |
 | 2026-12-19 | Order entry: on an existing order with no new cart items, the step-2 button is now an enabled "Continue to Review" (was a disabled "Print KOT"), so staff can go on to billing; KOT reprint stays available | order entry |
 | 2026-12-19 | Order entry: closing/backing out of /orders/new (and post-payment exit) now returns to the page the user came from (e.g. /pos, dashboard) instead of always /orders; origin tracked per session in staff and client-admin layouts | order entry |
+| 2026-12-20 | Order entry on dine-in (FINE_DINE) outlets: step 1 is now the POS-style table grid with floor tabs; a vacant table starts a draft and jumps to the menu, a running table resumes its order. Customer name/notes form is skipped there | order entry |
+| 2026-12-20 | Order entry table picker: added the Grid/Floor layout toggle (same saved preference as /pos) using the live floor map | order entry |

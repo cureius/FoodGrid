@@ -14,10 +14,12 @@ import {
   LogOut,
   UtensilsCrossed,
   ShoppingCart,
-  Grid3X3
+  Grid3X3,
+  LifeBuoy
 } from 'lucide-react';
 import styles from './ClientAdminSidebar.module.css';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { useSupportUnread } from '@/hooks/useSupportUnread';
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/client-admin' },
@@ -28,6 +30,7 @@ const navItems = [
   { icon: History, label: 'History', href: '/client-admin/history' },
   { icon: Package, label: 'Inventory', href: '/client-admin/inventory' },
   { icon: CreditCard, label: 'Payments', href: '/client-admin/payments' },
+  { icon: LifeBuoy, label: 'Support', href: '/client-admin/support' },
 ];
 
 interface SidebarProps {
@@ -38,6 +41,7 @@ interface SidebarProps {
 const ClientAdminSidebar: React.FC<SidebarProps> = ({ isDrawerOpen = false, onClose }) => {
   const pathname = usePathname();
   const router = useRouter();
+  const supportUnread = useSupportUnread('customer');
 
   const handleLogout = () => {
     sessionStorage.removeItem('fg_client_admin_access_token');
@@ -91,6 +95,9 @@ const ClientAdminSidebar: React.FC<SidebarProps> = ({ isDrawerOpen = false, onCl
             >
               <item.icon className={styles.navIcon} size={20} strokeWidth={isActive(item.href) ? 2.5 : 2} />
               <span>{item.label}</span>
+              {item.href === '/client-admin/support' && supportUnread > 0 && (
+                <span style={{ marginLeft: 'auto', background: '#ef4444', color: '#fff', borderRadius: 999, fontSize: 11, fontWeight: 700, padding: '1px 7px' }}>{supportUnread}</span>
+              )}
             </Link>
           ))}
         </div>

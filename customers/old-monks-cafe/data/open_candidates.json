@@ -1,0 +1,367 @@
+{
+ "kathi_roll": {
+  "items": [
+   "Chicken Kathi Kebab Roll",
+   "Double Chicken Kathi Kebab Roll",
+   "Egg Chicken Kathi Kebab Roll",
+   "Monk's Special 15\" Roll",
+   "Mutton Tikia Roll",
+   "Fish Roll (1 pcs)"
+  ],
+  "candidates": []
+ },
+ "paratha": {
+  "items": [
+   "Lachha Paratha",
+   "Mughlai Paratha - Chicken",
+   "Mughlai Paratha - Mutton",
+   "Murg Tikka Butter Masala With Paratha (2 Pcs)",
+   "Paneer Tikka Butter Masala With Paratha (2 Pcs)"
+  ],
+  "candidates": []
+ },
+ "corn_balls": {
+  "items": [
+   "Cheese Corn Ball (8 pcs)"
+  ],
+  "candidates": []
+ },
+ "paneer_tikka": {
+  "items": [
+   "Paneer Wrapped (6 pcs)",
+   "Paneer Tikka"
+  ],
+  "candidates": []
+ },
+ "fish_fry_cutlet": {
+  "items": [
+   "Chicken Cutlet (1 pcs)",
+   "Egg Devil (2 pcs)",
+   "Egg Pakora (8 pcs)",
+   "Fish Chop (2 pcs)",
+   "Fish Meuniere (5 pcs)",
+   "Fish Tikia (2 pcs)",
+   "Fried Fish (1 pcs)",
+   "Mutton Tikia (2 pcs)",
+   "Prawn Stuffed Fish Chop (1 pcs)",
+   "Scotch Egg (1 pcs)"
+  ],
+  "candidates": []
+ },
+ "veg_kebab": {
+  "items": [
+   "Gobi Tandoori",
+   "Mocha Sheek",
+   "Palang Sheek"
+  ],
+  "candidates": []
+ },
+ "chicken_tikka": {
+  "items": [
+   "Murg Reshmi",
+   "Assorted Kebab Platter",
+   "Fish Tandoori (vetki)",
+   "Murg Boti",
+   "Murg Hariyali",
+   "Murg Malai"
+  ],
+  "candidates": []
+ },
+ "soup": {
+  "items": [
+   "Lung Fung",
+   "Thai Soup"
+  ],
+  "candidates": []
+ },
+ "momo": {
+  "items": [
+   "Cream Cheese Chicken Momo (6 pcs)",
+   "Atta Chicken Momo (6 pcs)",
+   "Atta Momo (6 pcs)",
+   "Cream Cheese Momo (6 pcs)",
+   "Fried Chicken Momo (6 pcs)",
+   "Fried Momo (6 pcs)",
+   "Gandhoraj Chicken Momo (6 pcs)",
+   "Pan Fried Chicken Momo (6 pcs)",
+   "Pan Fried Momo (6 pcs)",
+   "Steamed Chicken Momo (6 pcs)",
+   "Steamed Momo (6 pcs)"
+  ],
+  "candidates": []
+ },
+ "thukpa": {
+  "items": [
+   "Mixed Thukpa",
+   "Thukpa"
+  ],
+  "candidates": []
+ },
+ "baby_corn": {
+  "items": [
+   "American Corn Salt & Pepper",
+   "Crispy Chilli Babycorn",
+   "Chilli Garlic Babycorn & Mushroom"
+  ],
+  "candidates": []
+ },
+ "chilli_mushroom": {
+  "items": [
+   "Stuffed Cheese Chilli Mushroom",
+   "Salt & Pepper Mushroom (dry)",
+   "Chilli Mushroom",
+   "Chilli Mushroom With Noodles",
+   "Chilli Mushroom With Rice"
+  ],
+  "candidates": []
+ },
+ "chilli_paneer": {
+  "items": [
+   "Manchurian Paneer (dry)",
+   "Chilli Paneer",
+   "Hot Garlic Paneer",
+   "Paneer Manchurian"
+  ],
+  "candidates": []
+ },
+ "wings": {
+  "items": [
+   "Bar-b-q Chicken Wings"
+  ],
+  "candidates": []
+ },
+ "chilli_chicken": {
+  "items": [
+   "Chicken 65",
+   "Chilli Garlic Chicken (dry)",
+   "Lemon Honey Chicken (dry)",
+   "Red Pepper Chicken (dry)",
+   "Salt & Pepper Chicken (dry)",
+   "Stir Fried Chicken With Exotic Veg",
+   "Chilli Chicken With Chicken Noodles",
+   "Chilli Chicken With Chicken Rice",
+   "Chilli Chicken With Egg Noodles",
+   "Chilli Chicken With Egg Rice",
+   "Chilli Chicken With Veg Noodles",
+   "Chilli Chicken With Veg Rice"
+  ],
+  "candidates": []
+ },
+ "lollipop": {
+  "items": [
+   "Chicken Lollypop",
+   "Drums Of Heaven (dry)"
+  ],
+  "candidates": []
+ },
+ "chilli_fish": {
+  "items": [
+   "Chilli Mustard Fish (dry)",
+   "Pan Fried Chilli Fish (dry)",
+   "Red Pepper Fish (dry)",
+   "Salt & Pepper Fish (dry)",
+   "Fish Chilli",
+   "Fish In Black Pepper Sauce",
+   "Fish In Chilli Plum Sauce",
+   "Fish In Oyster Sauce",
+   "Fish Manchurian",
+   "Fish Sweet & Sour",
+   "Fish Szechuan"
+  ],
+  "candidates": []
+ },
+ "prawn": {
+  "items": [
+   "Golden Fried Tiger Prawn",
+   "Prawn Ball",
+   "Prawn Chilli Garlic Noodles",
+   "Prawn Szechuan Noodles",
+   "Prawn Chilli Garlic Fried Rice",
+   "Prawn Szechuan Fried Rice",
+   "Prawn Chilli Garlic",
+   "Prawn Szechuan Meifoon",
+   "Prawn Garlic",
+   "Prawn Hong Kong",
+   "Prawn Hunan",
+   "Prawn In Black Bean Sauce",
+   "Prawn In Black Pepper Sauce",
+   "Prawn In Chilli Plum Sauce",
+   "Prawn In Oyster Sauce",
+   "Prawn Lemon",
+   "Prawn Shanghai",
+   "Prawn Sweet & Sour",
+   "Prawn Szechuan"
+  ],
+  "candidates": []
+ },
+ "noodles": {
+  "items": [
+   "Mixed Burnt Garlic Noodles",
+   "Mixed Hakka Noodles",
+   "Chicken Burnt Garlic Noodles",
+   "Chicken Cantonese Noodles",
+   "Chicken Chilli Garlic Noodles",
+   "Chicken Hakka Noodles",
+   "Chicken Singaporean Noodles",
+   "Egg Cantonese Noodles",
+   "Egg Chilli Garlic Noodles",
+   "Egg Mongolian Noodles",
+   "Egg Singaporean Noodles",
+   "Egg Szechuan Noodles",
+   "Mixed Cantonese Noodles",
+   "Mixed Chilli Garlic Noodles",
+   "Mixed Mongolian Noodles",
+   "Mixed Singaporean Noodles",
+   "Mixed Szechuan Noodles",
+   "Prawn Burnt Garlic Noodles",
+   "Prawn Cantonese Noodles",
+   "Prawn Hakka Noodles",
+   "Prawn Mongolian Noodles",
+   "Prawn Singaporean Noodles",
+   "Veg Burnt Garlic Noodles",
+   "Veg Cantonese Noodles",
+   "Veg Mongolian Noodles",
+   "Veg Szechuan Noodles"
+  ],
+  "candidates": []
+ },
+ "fried_rice": {
+  "items": [
+   "Mixed Wok Fried Rice",
+   "Egg Burnt Garlic Fried Rice",
+   "Chicken Singaporean Fried Rice",
+   "Chicken Wok Fried Rice",
+   "Egg Chilli Garlic Fried Rice",
+   "Egg Mongolian Fried Rice",
+   "Egg Singaporean Fried Rice",
+   "Egg Wok Fried Rice",
+   "Mixed Burnt Garlic Fried Rice",
+   "Mixed Mongolian Fried Rice",
+   "Mixed Szechuan Fried Rice",
+   "Prawn Burnt Garlic Fried Rice",
+   "Prawn Mongolian Fried Rice",
+   "Prawn Singaporean Fried Rice",
+   "Prawn Wok Fried Rice",
+   "Veg Mongolian Fried Rice",
+   "Veg Singaporean Fried Rice",
+   "Veg Wok Fried Rice"
+  ],
+  "candidates": []
+ },
+ "manchurian": {
+  "items": [
+   "Chicken Szechuan Fried Rice",
+   "Chicken Szechuan Meifoon",
+   "Chicken In Chilli Plum Sauce",
+   "Chicken In Oyster Sauce",
+   "Chicken Manchurian",
+   "Chicken Szechuan",
+   "Exotic Veggies In Black Bean",
+   "Exotic Veggies In Black Pepper",
+   "Exotic Veggies In Chilli Plum",
+   "Exotic Veggies In Hot Garlic",
+   "Exotic Veggies In Oyster",
+   "Chicken Manchurian With Chicken Noodles",
+   "Chicken Manchurian With Chicken Rice",
+   "Chicken Manchurian With Egg Noodles",
+   "Chicken Manchurian With Egg Rice",
+   "Chicken Manchurian With Veg Noodles",
+   "Chicken Manchurian With Veg Rice"
+  ],
+  "candidates": []
+ },
+ "meifoon": {
+  "items": [
+   "Prawn Burnt Garlic",
+   "Chicken Wok Fried",
+   "Egg Burnt Garlic",
+   "Egg Chilli Garlic",
+   "Egg Szechuan",
+   "Egg Wok Fried",
+   "Mixed Burnt Garlic",
+   "Mixed Chilli Garlic",
+   "Mixed Szechuan Meifoon",
+   "Mixed Wok Fried",
+   "Prawn Wok Fried",
+   "Veg Burnt Garlic",
+   "Veg Szechuan Meifoon",
+   "Veg Wok Fried"
+  ],
+  "candidates": []
+ },
+ "chopsuey": {
+  "items": [
+   "Egg American Chopsuey",
+   "Egg Chinese Chopsuey",
+   "Mixed American Chopsuey",
+   "Mixed Chinese Chopsuey",
+   "Prawn American Chopsuey",
+   "Prawn Chinese Chopsuey",
+   "Veg American Chopsuey",
+   "Veg Chinese Chopsuey"
+  ],
+  "candidates": []
+ },
+ "sandwich": {
+  "items": [
+   "Club Sandwich",
+   "Grilled Chicken Sandwich"
+  ],
+  "candidates": []
+ },
+ "omelette": {
+  "items": [
+   "Cheese Omlette",
+   "Chicken Omlette"
+  ],
+  "candidates": []
+ },
+ "cordon_bleu": {
+  "items": [
+   "Cheese-e Chicken Lemon",
+   "Chicken Cordon Bleu",
+   "Fish Cordon Bleu",
+   "Grilled Chicken In Lemon Butter Sauce"
+  ],
+  "candidates": []
+ },
+ "fish_chips": {
+  "items": [
+   "Classic Fish N Chips"
+  ],
+  "candidates": []
+ },
+ "biryani": {
+  "items": [
+   "Chicken Biryani Regular",
+   "Chicken Special Dum Biryani",
+   "Mutton Special Dum Biryani"
+  ],
+  "candidates": []
+ },
+ "jeera_rice": {
+  "items": [
+   "Jeera Rice",
+   "Peas Pulao",
+   "Yellow Pulao",
+   "Jeera Rice With Masala Egg Curry (2 Eggs)",
+   "Jeera Rice With Matar Paneer"
+  ],
+  "candidates": []
+ },
+ "curry": {
+  "items": [
+   "Chicken Kasha",
+   "Chicken Tikka Butter Masala",
+   "Egg Masala",
+   "Mutton Kasha"
+  ],
+  "candidates": []
+ },
+ "darsaan": {
+  "items": [
+   "Darsaan"
+  ],
+  "candidates": []
+ }
+}

@@ -1,0 +1,2145 @@
+[
+ {
+  "name": "Roll-it-up MONK STYLE",
+  "items": [
+   {
+    "name": "Chicken Kathi Kebab Roll",
+    "price": 90.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Double Chicken Kathi Kebab Roll",
+    "price": 135.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Double Egg Chicken Kathi Kebab Roll",
+    "price": 140.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Double Egg Double Chicken Kathi Kebab Roll",
+    "price": 190.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Double Egg Roll",
+    "price": 80.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Chicken Kathi Kebab Roll",
+    "price": 120.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Double Chicken Kathi Kebab Roll",
+    "price": 170.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Mashed Potato Roll",
+    "price": 90.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Roll",
+    "price": 60.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Lachha Paratha",
+    "price": 35.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Mashed Potato Roll",
+    "price": 70.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Monk's Special 15\" Roll",
+    "price": 340.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Mughlai Paratha - Chicken",
+    "price": 170.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mughlai Paratha - Mutton",
+    "price": 220.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mutton Tikia Roll",
+    "price": 120.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Paneer Roll",
+    "price": 90.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Monks’ SAVOURIES",
+  "items": [
+   {
+    "name": "Cheese Corn Ball (8 pcs)",
+    "price": 165.0,
+    "section": "VEGETARIAN MONKS' SAVOURIES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Paneer Wrapped (6 pcs)",
+    "price": 175.0,
+    "section": "VEGETARIAN MONKS' SAVOURIES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Potato Wedges",
+    "price": 90.0,
+    "section": "VEGETARIAN MONKS' SAVOURIES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chicken Cutlet (1 pcs)",
+    "price": 160.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Devil (2 pcs)",
+    "price": 90.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Pakora (8 pcs)",
+    "price": 125.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Chop (2 pcs)",
+    "price": 90.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Finger (8 pcs)",
+    "price": 340.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Meuniere (5 pcs)",
+    "price": 330.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Roll (1 pcs)",
+    "price": 200.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Tikia (2 pcs)",
+    "price": 150.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fried Fish (1 pcs)",
+    "price": 190.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mutton Tikia (2 pcs)",
+    "price": 170.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Stuffed Fish Chop (1 pcs)",
+    "price": 100.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Scotch Egg (1 pcs)",
+    "price": 90.0,
+    "section": "NON-VEGETARIAN MONKS' SAVOURIES",
+    "veg": false,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Monks’ VATTI SPECIALS",
+  "items": [
+   {
+    "name": "Gobi Tandoori",
+    "price": 200.0,
+    "section": "VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": true,
+    "description": "Seasonal"
+   },
+   {
+    "name": "Mocha Sheek",
+    "price": 180.0,
+    "section": "VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": true,
+    "description": "Seasonal"
+   },
+   {
+    "name": "Palang Sheek",
+    "price": 180.0,
+    "section": "VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": true,
+    "description": "Seasonal"
+   },
+   {
+    "name": "Paneer Malai",
+    "price": 270.0,
+    "section": "VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Paneer Tikka",
+    "price": 250.0,
+    "section": "VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Murg Reshmi",
+    "price": 270.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Assorted Kebab Platter",
+    "price": 550.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": "Chicken/fish/prawn"
+   },
+   {
+    "name": "Fish Tandoori (vetki)",
+    "price": 480.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Murg Boti",
+    "price": 200.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": "10 Pcs"
+   },
+   {
+    "name": "Murg Hariyali",
+    "price": 270.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": "Seasonal"
+   },
+   {
+    "name": "Murg Kali Mirch",
+    "price": 270.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Murg Lasuni",
+    "price": 270.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Murg Malai",
+    "price": 300.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Murg Tandoori",
+    "price": 260.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": "customizable"
+   },
+   {
+    "name": "Murg Tikka",
+    "price": 270.0,
+    "section": "NON-VEGETARIAN MONKS' VATTI SPECIALS",
+    "veg": false,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Monks’ WOK SPECIALS",
+  "items": [
+   {
+    "name": "Manchow",
+    "price": 150.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Corn Coriander",
+    "price": 130.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Hot & Sour",
+    "price": 130.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Lemon Coriander",
+    "price": 130.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Lung Fung",
+    "price": 180.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Non-veg Corn Coriander",
+    "price": 170.0,
+    "section": "SOUP",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Non-veg Hot & Sour",
+    "price": 170.0,
+    "section": "SOUP",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Non-veg Lemon Coriander",
+    "price": 180.0,
+    "section": "SOUP",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Non-veg Manchow",
+    "price": 170.0,
+    "section": "SOUP",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Non-veg Sweet Corn",
+    "price": 150.0,
+    "section": "SOUP",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Non-veg Tom Yum",
+    "price": 190.0,
+    "section": "SOUP",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Sweet Corn",
+    "price": 120.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Thai Soup",
+    "price": 200.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Tom Yum",
+    "price": 160.0,
+    "section": "SOUP",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Cream Cheese Chicken Momo (6 pcs)",
+    "price": 210.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Atta Chicken Momo (6 pcs)",
+    "price": 190.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Atta Momo (6 pcs)",
+    "price": 140.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chicken Thukpa",
+    "price": 190.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Cream Cheese Momo (6 pcs)",
+    "price": 180.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Fried Chicken Momo (6 pcs)",
+    "price": 180.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fried Momo (6 pcs)",
+    "price": 140.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Gandhoraj Chicken Momo (6 pcs)",
+    "price": 220.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Thukpa",
+    "price": 240.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Pan Fried Chicken Momo (6 pcs)",
+    "price": 170.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Pan Fried Momo (6 pcs)",
+    "price": 140.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Steamed Chicken Momo (6 pcs)",
+    "price": 150.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Steamed Momo (6 pcs)",
+    "price": 110.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Thukpa",
+    "price": 140.0,
+    "section": "MOMOS & THUKPAS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "American Corn Salt & Pepper",
+    "price": 200.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Stuffed Cheese Chilli Mushroom",
+    "price": 230.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Crispy Chilli Babycorn",
+    "price": 190.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Crispy Chilli Honey Babycorn",
+    "price": 190.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Manchurian Paneer (dry)",
+    "price": 230.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Salt & Pepper Mushroom (dry)",
+    "price": 230.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Stir Fried Exotic Veg",
+    "price": 250.0,
+    "section": "VEG STARTERS",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Bar-b-q Chicken Wings",
+    "price": 240.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken 65",
+    "price": 300.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Lollypop",
+    "price": 250.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "6 Pcs"
+   },
+   {
+    "name": "Chilli Garlic Chicken (dry)",
+    "price": 290.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Chilli Mustard Fish (dry)",
+    "price": 390.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Drums Of Heaven (dry)",
+    "price": 250.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "6 Pcs"
+   },
+   {
+    "name": "Fish 65",
+    "price": 350.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Golden Fried Tiger Prawn",
+    "price": 410.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "4 Pcs"
+   },
+   {
+    "name": "Konji Crispy Chicken",
+    "price": 250.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Lemon Honey Chicken (dry)",
+    "price": 290.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Pan Fried Chilli Fish (dry)",
+    "price": 350.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Prawn 65",
+    "price": 340.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Ball",
+    "price": 360.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Red Pepper Chicken (dry)",
+    "price": 290.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Red Pepper Fish (dry)",
+    "price": 390.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Salt & Pepper Chicken (dry)",
+    "price": 290.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Salt & Pepper Fish (dry)",
+    "price": 390.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": "8 Pcs"
+   },
+   {
+    "name": "Stir Fried Chicken With Exotic Veg",
+    "price": 360.0,
+    "section": "NON-VEG STARTERS",
+    "veg": false,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Noodles | Meifoon | Fried Rice | Chopsuey",
+  "items": [
+   {
+    "name": "Mixed Burnt Garlic Noodles",
+    "price": 250.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Hakka Noodles",
+    "price": 250.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Burnt Garlic Noodles",
+    "price": 220.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Cantonese Noodles",
+    "price": 240.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Chilli Garlic Noodles",
+    "price": 220.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Hakka Noodles",
+    "price": 210.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Mongolian Noodles",
+    "price": 230.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Singaporean Noodles",
+    "price": 230.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Szechuan Noodles",
+    "price": 220.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Burnt Garlic Noodles",
+    "price": 170.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Cantonese Noodles",
+    "price": 180.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Chilli Garlic Noodles",
+    "price": 170.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Hakka Noodles",
+    "price": 160.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Mongolian Noodles",
+    "price": 180.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Singaporean Noodles",
+    "price": 180.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Szechuan Noodles",
+    "price": 170.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Cantonese Noodles",
+    "price": 260.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Chilli Garlic Noodles",
+    "price": 260.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Mongolian Noodles",
+    "price": 270.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Singaporean Noodles",
+    "price": 270.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Szechuan Noodles",
+    "price": 250.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Burnt Garlic Noodles",
+    "price": 230.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Cantonese Noodles",
+    "price": 250.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Chilli Garlic Noodles",
+    "price": 230.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Hakka Noodles",
+    "price": 220.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Mongolian Noodles",
+    "price": 240.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Singaporean Noodles",
+    "price": 240.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Szechuan Noodles",
+    "price": 230.0,
+    "section": "NOODLES",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Veg Burnt Garlic Noodles",
+    "price": 140.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Cantonese Noodles",
+    "price": 160.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Chilli Garlic Noodles",
+    "price": 140.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Hakka Noodles",
+    "price": 120.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Mongolian Noodles",
+    "price": 160.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Singaporean Noodles",
+    "price": 160.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Szechuan Noodles",
+    "price": 150.0,
+    "section": "NOODLES",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Mixed Wok Fried Rice",
+    "price": 270.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Burnt Garlic Fried Rice",
+    "price": 180.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Burnt Garlic Fried Rice",
+    "price": 230.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Chilli Garlic Fried Rice",
+    "price": 230.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Mongolian Fried Rice",
+    "price": 240.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Singaporean Fried Rice",
+    "price": 240.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Szechuan Fried Rice",
+    "price": 230.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Wok Fried Rice",
+    "price": 210.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Chilli Garlic Fried Rice",
+    "price": 180.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Mongolian Fried Rice",
+    "price": 190.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Singaporean Fried Rice",
+    "price": 190.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Szechuan Fried Rice",
+    "price": 180.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Wok Fried Rice",
+    "price": 160.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Burnt Garlic Fried Rice",
+    "price": 280.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Chilli Garlic Fried Rice",
+    "price": 280.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Mongolian Fried Rice",
+    "price": 290.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Singaporean Fried Rice",
+    "price": 290.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Szechuan Fried Rice",
+    "price": 280.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Burnt Garlic Fried Rice",
+    "price": 250.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Chilli Garlic Fried Rice",
+    "price": 250.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Mongolian Fried Rice",
+    "price": 250.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Singaporean Fried Rice",
+    "price": 250.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Szechuan Fried Rice",
+    "price": 250.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Wok Fried Rice",
+    "price": 240.0,
+    "section": "FRIED RICE",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Veg Burnt Garlic Fried Rice",
+    "price": 160.0,
+    "section": "FRIED RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Chilli Garlic Fried Rice",
+    "price": 160.0,
+    "section": "FRIED RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Mongolian Fried Rice",
+    "price": 170.0,
+    "section": "FRIED RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Singaporean Fried Rice",
+    "price": 170.0,
+    "section": "FRIED RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Szechuan Fried Rice",
+    "price": 160.0,
+    "section": "FRIED RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Wok Fried Rice",
+    "price": 130.0,
+    "section": "FRIED RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Prawn Burnt Garlic",
+    "price": 250.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Burnt Garlic",
+    "price": 240.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Chilli Garlic",
+    "price": 240.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Szechuan Meifoon",
+    "price": 240.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Wok Fried",
+    "price": 220.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Burnt Garlic",
+    "price": 190.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Chilli Garlic",
+    "price": 190.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Szechuan",
+    "price": 190.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Wok Fried",
+    "price": 180.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Burnt Garlic",
+    "price": 280.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Chilli Garlic",
+    "price": 280.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Szechuan Meifoon",
+    "price": 280.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Wok Fried",
+    "price": 270.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Chilli Garlic",
+    "price": 250.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Szechuan Meifoon",
+    "price": 250.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Wok Fried",
+    "price": 240.0,
+    "section": "MEIFOON",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Veg Burnt Garlic",
+    "price": 170.0,
+    "section": "MEIFOON",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Chilli Garlic",
+    "price": 170.0,
+    "section": "MEIFOON",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Szechuan Meifoon",
+    "price": 170.0,
+    "section": "MEIFOON",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Wok Fried",
+    "price": 160.0,
+    "section": "MEIFOON",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Egg American Chopsuey",
+    "price": 250.0,
+    "section": "CHOPSUEY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Chinese Chopsuey",
+    "price": 240.0,
+    "section": "CHOPSUEY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed American Chopsuey",
+    "price": 300.0,
+    "section": "CHOPSUEY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mixed Chinese Chopsuey",
+    "price": 290.0,
+    "section": "CHOPSUEY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn American Chopsuey",
+    "price": 260.0,
+    "section": "CHOPSUEY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Chinese Chopsuey",
+    "price": 250.0,
+    "section": "CHOPSUEY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Veg American Chopsuey",
+    "price": 180.0,
+    "section": "CHOPSUEY",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Chinese Chopsuey",
+    "price": 170.0,
+    "section": "CHOPSUEY",
+    "veg": true,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Gravy | Semi Gravy | Dry",
+  "items": [
+   {
+    "name": "Chicken In Black Pepper Sauce",
+    "price": 310.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Garlic",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken In Black Bean Sauce",
+    "price": 310.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Chilli",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Hong Kong",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Hunan",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken In Chilli Plum Sauce",
+    "price": 310.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken In Oyster Sauce",
+    "price": 310.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Kung Pao",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Lemon",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Manchurian",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Shanghai",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Sweet & Sour",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Szechuan",
+    "price": 300.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Garlic Babycorn & Mushroom",
+    "price": 230.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chilli Mushroom",
+    "price": 190.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chilli Paneer",
+    "price": 220.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Exotic Veggies In Black Bean",
+    "price": 260.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Exotic Veggies In Black Pepper",
+    "price": 260.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Exotic Veggies In Chilli Plum",
+    "price": 260.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Exotic Veggies In Hot Garlic",
+    "price": 260.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Exotic Veggies In Oyster",
+    "price": 260.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Chilli",
+    "price": 340.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Garlic",
+    "price": 340.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Hong Kong",
+    "price": 400.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Hunan",
+    "price": 400.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish In Black Bean Sauce",
+    "price": 410.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish In Black Pepper Sauce",
+    "price": 410.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish In Chilli Plum Sauce",
+    "price": 410.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish In Oyster Sauce",
+    "price": 410.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Kung Pao",
+    "price": 400.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Lemon",
+    "price": 340.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Manchurian",
+    "price": 340.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Shanghai",
+    "price": 400.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Sweet & Sour",
+    "price": 360.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Szechuan",
+    "price": 360.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Hot Garlic Paneer",
+    "price": 230.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Paneer Manchurian",
+    "price": 230.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Prawn Chilli",
+    "price": 380.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Garlic",
+    "price": 380.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Hong Kong",
+    "price": 430.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Hunan",
+    "price": 430.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn In Black Bean Sauce",
+    "price": 440.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn In Black Pepper Sauce",
+    "price": 440.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn In Chilli Plum Sauce",
+    "price": 440.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn In Oyster Sauce",
+    "price": 440.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Kung Pao",
+    "price": 430.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Lemon",
+    "price": 380.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Manchurian",
+    "price": 380.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Shanghai",
+    "price": 430.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Sweet & Sour",
+    "price": 400.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Prawn Szechuan",
+    "price": 400.0,
+    "section": null,
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Shanghai Paneer",
+    "price": 230.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Vegetable Manchurian",
+    "price": 180.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "PASTA | SANDWICH | Monks’ RECOMMENDATIONS",
+  "items": [
+   {
+    "name": "Chicken Pasta In Alfredo Sauce (white)",
+    "price": 300.0,
+    "section": "PASTA",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Pasta In Arrabiata Sauce (red)",
+    "price": 300.0,
+    "section": "PASTA",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Club Sandwich",
+    "price": 250.0,
+    "section": "SANDWICH",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Corn Burst Sandwich",
+    "price": 140.0,
+    "section": "SANDWICH",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Grilled Cheese Sandwich",
+    "price": 150.0,
+    "section": "SANDWICH",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Grilled Chicken Sandwich",
+    "price": 150.0,
+    "section": "SANDWICH",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Vegetable Sandwich",
+    "price": 140.0,
+    "section": "SANDWICH",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Cheese Omlette",
+    "price": 150.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Cheese-e Chicken Lemon",
+    "price": 240.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Cordon Bleu",
+    "price": 300.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Omlette",
+    "price": 150.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Classic Fish N Chips",
+    "price": 499.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Fish Cordon Bleu",
+    "price": 300.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Grilled Chicken In Lemon Butter Sauce",
+    "price": 310.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Potato Wedges",
+    "price": 90.0,
+    "section": "MONKS' RECOMMENDATIONS",
+    "veg": true,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Biryani | Indian Rice | Indian Gravy",
+  "items": [
+   {
+    "name": "Chicken Biryani Regular",
+    "price": 200.0,
+    "section": "BIRYANI (BY ORDER ONLY)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Dum Biryani",
+    "price": 340.0,
+    "section": "BIRYANI (BY ORDER ONLY)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Special Dum Biryani",
+    "price": 390.0,
+    "section": "BIRYANI (BY ORDER ONLY)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mutton Dum Biryani",
+    "price": 390.0,
+    "section": "BIRYANI (BY ORDER ONLY)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mutton Special Dum Biryani",
+    "price": 520.0,
+    "section": "BIRYANI (BY ORDER ONLY)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Jeera Rice",
+    "price": 140.0,
+    "section": "INDIAN RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Paneer Pulao",
+    "price": 190.0,
+    "section": "INDIAN RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Peas Pulao",
+    "price": 170.0,
+    "section": "INDIAN RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Yellow Pulao",
+    "price": 170.0,
+    "section": "INDIAN RICE",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chicken Bharta",
+    "price": 290.0,
+    "section": "INDIAN GRAVY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Kasha",
+    "price": 250.0,
+    "section": "INDIAN GRAVY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Tikka Butter Masala",
+    "price": 350.0,
+    "section": "INDIAN GRAVY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Egg Masala",
+    "price": 110.0,
+    "section": "INDIAN GRAVY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Mutton Kasha",
+    "price": 460.0,
+    "section": "INDIAN GRAVY",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Paneer Tikka Butter Masala",
+    "price": 290.0,
+    "section": "INDIAN GRAVY",
+    "veg": true,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Meal Box",
+  "items": [
+   {
+    "name": "Chicken Manchurian With Chicken Noodles",
+    "price": 210.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Manchurian With Chicken Rice",
+    "price": 230.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Manchurian With Egg Noodles",
+    "price": 190.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Manchurian With Egg Rice",
+    "price": 200.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Manchurian With Veg Noodles",
+    "price": 170.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chicken Manchurian With Veg Rice",
+    "price": 180.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Chicken With Chicken Noodles",
+    "price": 210.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Chicken With Chicken Rice",
+    "price": 230.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Chicken With Egg Noodles",
+    "price": 190.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Chicken With Egg Rice",
+    "price": 190.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Chicken With Veg Noodles",
+    "price": 170.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Chicken With Veg Rice",
+    "price": 180.0,
+    "section": "CHINESE COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Chilli Mushroom With Noodles",
+    "price": 190.0,
+    "section": "CHINESE COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chilli Mushroom With Rice",
+    "price": 190.0,
+    "section": "CHINESE COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chilli Paneer With Noodles",
+    "price": 150.0,
+    "section": "CHINESE COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Chilli Paneer With Rice",
+    "price": 160.0,
+    "section": "CHINESE COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Manchurian With Noodles",
+    "price": 150.0,
+    "section": "CHINESE COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Veg Manchurian With Rice",
+    "price": 150.0,
+    "section": "CHINESE COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Jeera Rice With Masala Egg Curry (2 Eggs)",
+    "price": 160.0,
+    "section": "INDIAN COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Murg Tikka Butter Masala With Paratha (2 Pcs)",
+    "price": 240.0,
+    "section": "INDIAN COMBO (NON-VEG)",
+    "veg": false,
+    "description": ""
+   },
+   {
+    "name": "Jeera Rice With Matar Paneer",
+    "price": 180.0,
+    "section": "INDIAN COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   },
+   {
+    "name": "Paneer Tikka Butter Masala With Paratha (2 Pcs)",
+    "price": 230.0,
+    "section": "INDIAN COMBO (VEG)",
+    "veg": true,
+    "description": ""
+   }
+  ]
+ },
+ {
+  "name": "Dessert",
+  "items": [
+   {
+    "name": "Darsaan",
+    "price": 130.0,
+    "section": null,
+    "veg": true,
+    "description": ""
+   }
+  ]
+ }
+]
